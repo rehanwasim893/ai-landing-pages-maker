@@ -1,0 +1,3095 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Landing Page Generator — Premium SaaS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ROOT VARIABLES & THEME SYSTEM
+   ============================================================ */
+:root {
+  --accent: #6c63ff;
+  --accent2: #a78bfa;
+  --accent3: #38bdf8;
+  --green: #22d3a5;
+  --pink: #f472b6;
+  --orange: #fb923c;
+  --yellow: #facc15;
+  --red: #f87171;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-lg: 24px;
+  --transition: 0.3s cubic-bezier(0.4,0,0.2,1);
+  --font-main: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-code: 'Fira Code', monospace;
+  --sidebar-w: 340px;
+  --chat-w: 380px;
+}
+
+[data-theme="dark"] {
+  --bg: #0a0a0f;
+  --bg2: #111118;
+  --bg3: #1a1a26;
+  --bg4: #222235;
+  --bg5: #2a2a40;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #f0f0f8;
+  --text2: #a0a0c0;
+  --text3: #6060a0;
+  --glass: rgba(255,255,255,0.04);
+  --glass2: rgba(255,255,255,0.08);
+  --shadow: 0 8px 32px rgba(0,0,0,0.5);
+  --shadow2: 0 4px 16px rgba(0,0,0,0.3);
+  --glow: 0 0 40px rgba(108,99,255,0.2);
+}
+
+[data-theme="light"] {
+  --bg: #f0f0f8;
+  --bg2: #e8e8f4;
+  --bg3: #ffffff;
+  --bg4: #f5f5ff;
+  --bg5: #ebebff;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
+  --text: #111118;
+  --text2: #44445a;
+  --text3: #8080a0;
+  --glass: rgba(255,255,255,0.7);
+  --glass2: rgba(255,255,255,0.9);
+  --shadow: 0 8px 32px rgba(0,0,0,0.1);
+  --shadow2: 0 4px 16px rgba(0,0,0,0.06);
+  --glow: 0 0 40px rgba(108,99,255,0.1);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 15px; }
+body {
+  font-family: var(--font-main);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background var(--transition), color var(--transition);
+}
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--bg5); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* ============================================================
+   ANIMATED GRADIENT BACKGROUND
+   ============================================================ */
+.bg-orbs {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+}
+.orb {
+  position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.12;
+  animation: orbFloat 20s infinite ease-in-out;
+}
+.orb1 { width: 500px; height: 500px; background: #6c63ff; top: -100px; left: -100px; animation-delay: 0s; }
+.orb2 { width: 400px; height: 400px; background: #38bdf8; top: 40%; right: -100px; animation-delay: -7s; }
+.orb3 { width: 350px; height: 350px; background: #22d3a5; bottom: -100px; left: 30%; animation-delay: -14s; }
+.orb4 { width: 300px; height: 300px; background: #f472b6; top: 20%; left: 50%; animation-delay: -10s; }
+
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(40px,-40px) scale(1.05); }
+  66% { transform: translate(-30px,30px) scale(0.95); }
+}
+
+/* ============================================================
+   SCROLL PROGRESS BAR
+   ============================================================ */
+#scrollProgress {
+  position: fixed; top: 0; left: 0; height: 3px; z-index: 9999;
+  background: linear-gradient(90deg, var(--accent), var(--accent3), var(--green));
+  width: 0%; transition: width 0.1s;
+  box-shadow: 0 0 10px rgba(108,99,255,0.6);
+}
+
+/* ============================================================
+   TOP NAVIGATION BAR
+   ============================================================ */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; height: 62px; z-index: 500;
+  background: var(--glass2); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 20px; gap: 16px;
+  transition: background var(--transition);
+}
+.topbar-logo {
+  display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text);
+  font-weight: 800; font-size: 1.1rem; letter-spacing: -0.5px; flex-shrink: 0;
+}
+.logo-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; box-shadow: 0 4px 12px rgba(108,99,255,0.4);
+  animation: logoPulse 3s ease-in-out infinite;
+}
+@keyframes logoPulse {
+  0%,100% { box-shadow: 0 4px 12px rgba(108,99,255,0.4); }
+  50% { box-shadow: 0 4px 24px rgba(108,99,255,0.7); }
+}
+.topbar-center { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.nav-tab {
+  padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 0.82rem;
+  font-weight: 600; color: var(--text2); transition: all var(--transition);
+  border: none; background: none; font-family: var(--font-main);
+}
+.nav-tab:hover { color: var(--text); background: var(--bg4); }
+.nav-tab.active { color: var(--accent); background: rgba(108,99,255,0.12); }
+.topbar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+/* ============================================================
+   ICON BUTTON
+   ============================================================ */
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--glass); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all var(--transition); color: var(--text2); font-size: 16px;
+  position: relative; overflow: hidden;
+}
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(108,99,255,0.1); transform: translateY(-1px); }
+.icon-btn::after {
+  content: ''; position: absolute; inset: 0; background: radial-gradient(circle at center, rgba(255,255,255,0.2), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.icon-btn:active::after { opacity: 1; }
+
+/* ============================================================
+   PRIMARY BUTTON
+   ============================================================ */
+.btn-primary {
+  padding: 8px 18px; border-radius: 10px; border: none; cursor: pointer;
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  color: #fff; font-weight: 700; font-size: 0.82rem; font-family: var(--font-main);
+  display: flex; align-items: center; gap: 6px; transition: all var(--transition);
+  position: relative; overflow: hidden; box-shadow: 0 4px 16px rgba(108,99,255,0.3);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,99,255,0.5); }
+.btn-primary:active { transform: translateY(0); }
+.btn-primary .ripple {
+  position: absolute; border-radius: 50%; background: rgba(255,255,255,0.3);
+  animation: rippleAnim 0.6s linear; pointer-events: none;
+}
+@keyframes rippleAnim {
+  0% { transform: scale(0); opacity: 1; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+.btn-secondary {
+  padding: 8px 18px; border-radius: 10px; border: 1px solid var(--border2); cursor: pointer;
+  background: var(--glass); color: var(--text); font-weight: 600; font-size: 0.82rem;
+  font-family: var(--font-main); display: flex; align-items: center; gap: 6px;
+  transition: all var(--transition); backdrop-filter: blur(10px);
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); background: var(--glass2); }
+
+.btn-ghost {
+  padding: 6px 12px; border-radius: 8px; border: none; cursor: pointer;
+  background: transparent; color: var(--text2); font-weight: 600; font-size: 0.8rem;
+  font-family: var(--font-main); display: flex; align-items: center; gap: 5px;
+  transition: all var(--transition);
+}
+.btn-ghost:hover { color: var(--accent); background: rgba(108,99,255,0.08); }
+
+/* ============================================================
+   BADGE
+   ============================================================ */
+.badge {
+  padding: 2px 8px; border-radius: 20px; font-size: 0.68rem; font-weight: 700;
+  letter-spacing: 0.5px; text-transform: uppercase;
+}
+.badge-purple { background: rgba(108,99,255,0.2); color: var(--accent); border: 1px solid rgba(108,99,255,0.3); }
+.badge-green { background: rgba(34,211,165,0.15); color: var(--green); border: 1px solid rgba(34,211,165,0.3); }
+.badge-blue { background: rgba(56,189,248,0.15); color: var(--accent3); border: 1px solid rgba(56,189,248,0.3); }
+.badge-pink { background: rgba(244,114,182,0.15); color: var(--pink); border: 1px solid rgba(244,114,182,0.3); }
+.badge-orange { background: rgba(251,146,60,0.15); color: var(--orange); border: 1px solid rgba(251,146,60,0.3); }
+
+/* ============================================================
+   MAIN LAYOUT
+   ============================================================ */
+.app-layout {
+  display: flex; min-height: 100vh; padding-top: 62px;
+}
+.sidebar {
+  width: var(--sidebar-w); min-width: var(--sidebar-w); height: calc(100vh - 62px);
+  position: sticky; top: 62px; overflow-y: auto; overflow-x: hidden;
+  border-right: 1px solid var(--border); background: var(--bg2);
+  display: flex; flex-direction: column; z-index: 100;
+  transition: transform var(--transition), width var(--transition);
+}
+.sidebar.collapsed { width: 0; min-width: 0; transform: translateX(-100%); }
+
+.main-content {
+  flex: 1; min-width: 0; display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+.preview-area {
+  flex: 1; display: flex; flex-direction: column; overflow: hidden;
+  position: relative;
+}
+
+/* ============================================================
+   SIDEBAR SECTIONS
+   ============================================================ */
+.sidebar-section {
+  padding: 16px; border-bottom: 1px solid var(--border);
+}
+.sidebar-section-title {
+  font-size: 0.7rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
+  color: var(--text3); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+}
+.sidebar-section-title span { color: var(--accent); }
+
+/* ============================================================
+   FORM CONTROLS
+   ============================================================ */
+.form-group { margin-bottom: 12px; }
+.form-label {
+  display: block; font-size: 0.75rem; font-weight: 600; color: var(--text2);
+  margin-bottom: 5px; letter-spacing: 0.3px;
+}
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 9px 12px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--bg3); color: var(--text);
+  font-size: 0.82rem; font-family: var(--font-main); transition: all var(--transition);
+  outline: none; resize: none;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,99,255,0.12);
+  background: var(--bg4);
+}
+.form-input::placeholder, .form-textarea::placeholder { color: var(--text3); }
+.form-textarea { min-height: 70px; }
+.form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236060a0' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 32px; cursor: pointer; }
+
+/* ============================================================
+   TOGGLE / SWITCH
+   ============================================================ */
+.toggle-wrap { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; }
+.toggle-label { font-size: 0.78rem; font-weight: 600; color: var(--text2); }
+.toggle {
+  position: relative; width: 38px; height: 20px; cursor: pointer;
+}
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0; background: var(--bg5); border-radius: 20px;
+  transition: all var(--transition);
+}
+.toggle-slider::before {
+  content: ''; position: absolute; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--text3); top: 3px; left: 3px; transition: all var(--transition);
+}
+.toggle input:checked + .toggle-slider { background: var(--accent); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(18px); background: #fff; }
+
+/* ============================================================
+   STYLE PICKER GRID
+   ============================================================ */
+.style-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px;
+}
+.style-card {
+  padding: 10px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--bg3); cursor: pointer; text-align: center; transition: all var(--transition);
+  font-size: 0.72rem; font-weight: 700; color: var(--text2);
+}
+.style-card:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+.style-card.active { border-color: var(--accent); background: rgba(108,99,255,0.12); color: var(--accent); box-shadow: 0 4px 12px rgba(108,99,255,0.2); }
+.style-card .style-emoji { font-size: 1.3rem; display: block; margin-bottom: 3px; }
+
+/* ============================================================
+   COLOR PALETTE DISPLAY
+   ============================================================ */
+.palette-display { display: flex; gap: 6px; margin-top: 8px; }
+.palette-swatch {
+  flex: 1; height: 36px; border-radius: 8px; cursor: pointer;
+  transition: transform var(--transition); position: relative;
+  border: 2px solid transparent;
+}
+.palette-swatch:hover { transform: scale(1.08) translateY(-2px); border-color: var(--border2); }
+.palette-swatch .swatch-label {
+  position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
+  font-size: 0.58rem; color: var(--text3); white-space: nowrap; font-weight: 600;
+}
+
+/* ============================================================
+   SECTION TOGGLES
+   ============================================================ */
+.section-toggle-list { display: flex; flex-direction: column; gap: 6px; }
+.section-toggle-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg3);
+  cursor: pointer; transition: all var(--transition);
+}
+.section-toggle-item:hover { border-color: var(--border2); background: var(--bg4); }
+.section-toggle-item.active { border-color: var(--accent); background: rgba(108,99,255,0.06); }
+.section-icon { font-size: 1rem; width: 22px; text-align: center; }
+.section-name { flex: 1; font-size: 0.78rem; font-weight: 600; color: var(--text2); }
+.section-toggle-item.active .section-name { color: var(--accent); }
+
+/* ============================================================
+   PREVIEW CONTAINER
+   ============================================================ */
+.preview-header {
+  padding: 12px 20px; border-bottom: 1px solid var(--border);
+  background: var(--bg2); display: flex; align-items: center; gap: 12px;
+  flex-wrap: wrap; gap: 8px;
+}
+.preview-title { font-size: 0.82rem; font-weight: 700; color: var(--text2); flex-shrink: 0; }
+.preview-device-btns { display: flex; gap: 4px; }
+.device-btn {
+  padding: 5px 10px; border-radius: 7px; font-size: 0.72rem; font-weight: 700;
+  cursor: pointer; border: 1px solid var(--border); background: var(--bg3); color: var(--text3);
+  transition: all var(--transition);
+}
+.device-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.device-btn:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+
+.preview-scroll-nav {
+  display: flex; gap: 4px; margin-left: auto;
+}
+.scroll-nav-btn {
+  padding: 4px 8px; border-radius: 6px; font-size: 0.68rem; font-weight: 700;
+  cursor: pointer; border: 1px solid var(--border); background: var(--bg3); color: var(--text3);
+  transition: all var(--transition);
+}
+.scroll-nav-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(108,99,255,0.08); }
+
+.preview-wrapper {
+  flex: 1; overflow: hidden; background: var(--bg); display: flex; justify-content: center;
+  align-items: flex-start; padding: 20px; position: relative;
+}
+.preview-frame-container {
+  width: 100%; max-width: 1200px; height: calc(100vh - 200px);
+  border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+  border: 1px solid var(--border); transition: all var(--transition);
+  position: relative;
+}
+.preview-frame-container.tablet { max-width: 768px; }
+.preview-frame-container.mobile { max-width: 390px; }
+
+#previewFrame {
+  width: 100%; height: 100%; border: none; background: #fff;
+  transition: opacity var(--transition);
+}
+
+.preview-placeholder {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 20px;
+  background: var(--bg3);
+}
+.placeholder-icon { font-size: 4rem; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+.placeholder-title { font-size: 1.3rem; font-weight: 800; color: var(--text); }
+.placeholder-sub { font-size: 0.85rem; color: var(--text2); text-align: center; max-width: 280px; }
+
+/* ============================================================
+   ANALYTICS PANEL
+   ============================================================ */
+.analytics-panel {
+  padding: 14px 20px; border-top: 1px solid var(--border);
+  background: var(--bg2); display: flex; gap: 12px; flex-wrap: wrap;
+}
+.analytics-metric {
+  flex: 1; min-width: 120px; padding: 10px 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--bg3); display: flex; flex-direction: column; gap: 6px;
+}
+.metric-label { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text3); }
+.metric-value { font-size: 1.4rem; font-weight: 900; }
+.metric-bar { height: 4px; border-radius: 10px; background: var(--bg5); overflow: hidden; }
+.metric-bar-fill { height: 100%; border-radius: 10px; transition: width 1.2s cubic-bezier(0.4,0,0.2,1); }
+
+/* ============================================================
+   TABS (MAIN CONTENT)
+   ============================================================ */
+.content-tabs {
+  display: flex; gap: 4px; padding: 12px 20px 0; border-bottom: 1px solid var(--border);
+  background: var(--bg2); overflow-x: auto;
+}
+.content-tab {
+  padding: 8px 16px; border-radius: 10px 10px 0 0; font-size: 0.78rem; font-weight: 700;
+  cursor: pointer; transition: all var(--transition); color: var(--text3); white-space: nowrap;
+  border: 1px solid transparent; border-bottom: none;
+}
+.content-tab:hover { color: var(--text); background: var(--bg3); }
+.content-tab.active { color: var(--accent); background: var(--bg); border-color: var(--border); color: var(--accent); }
+
+.tab-content { display: none; flex: 1; overflow: hidden; }
+.tab-content.active { display: flex; flex-direction: column; overflow: hidden; }
+
+/* ============================================================
+   SCORE CARDS
+   ============================================================ */
+.score-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 20px; }
+.score-card {
+  padding: 16px; border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--bg3); text-align: center; transition: all var(--transition);
+}
+.score-card:hover { transform: translateY(-3px); box-shadow: var(--shadow2); border-color: var(--border2); }
+.score-ring {
+  width: 70px; height: 70px; margin: 0 auto 10px;
+  position: relative; display: flex; align-items: center; justify-content: center;
+}
+.score-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.score-ring-track { fill: none; stroke: var(--bg5); stroke-width: 5; }
+.score-ring-fill { fill: none; stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1); }
+.score-number { font-size: 1.1rem; font-weight: 900; }
+.score-label { font-size: 0.7rem; font-weight: 700; color: var(--text2); }
+
+/* ============================================================
+   TEMPLATE GALLERY
+   ============================================================ */
+.template-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; padding: 20px; overflow-y: auto; }
+.template-card {
+  border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden;
+  background: var(--bg3); cursor: pointer; transition: all var(--transition);
+  position: relative;
+}
+.template-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--accent); }
+.template-card.active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108,99,255,0.2); }
+.template-thumb {
+  height: 130px; background: linear-gradient(135deg, #1a1a2e, #16213e);
+  display: flex; align-items: center; justify-content: center; font-size: 2.5rem;
+  position: relative; overflow: hidden;
+}
+.template-thumb::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.4));
+}
+.template-info { padding: 10px 12px; }
+.template-name { font-size: 0.8rem; font-weight: 800; margin-bottom: 2px; }
+.template-desc { font-size: 0.68rem; color: var(--text3); }
+.template-overlay {
+  position: absolute; inset: 0; background: rgba(108,99,255,0.85);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity var(--transition); font-weight: 700; color: #fff; font-size: 0.8rem;
+}
+.template-card:hover .template-overlay { opacity: 1; }
+
+/* ============================================================
+   HISTORY / FAVORITES
+   ============================================================ */
+.history-list { display: flex; flex-direction: column; gap: 8px; padding: 16px; overflow-y: auto; }
+.history-item {
+  padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--bg3); cursor: pointer; transition: all var(--transition); display: flex; align-items: center; gap: 12px;
+}
+.history-item:hover { border-color: var(--accent); transform: translateX(3px); }
+.history-item-icon { font-size: 1.5rem; }
+.history-item-info { flex: 1; min-width: 0; }
+.history-item-name { font-size: 0.82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-item-date { font-size: 0.68rem; color: var(--text3); margin-top: 2px; }
+.history-item-actions { display: flex; gap: 4px; opacity: 0; transition: opacity var(--transition); }
+.history-item:hover .history-item-actions { opacity: 1; }
+
+/* ============================================================
+   COMPONENT LIBRARY
+   ============================================================ */
+.component-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; padding: 20px; overflow-y: auto; }
+.component-card {
+  border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg3);
+  padding: 16px; cursor: pointer; transition: all var(--transition); text-align: center;
+}
+.component-card:hover { transform: translateY(-3px); box-shadow: var(--shadow2); border-color: var(--accent); }
+.component-preview { margin-bottom: 10px; font-size: 0.72rem; }
+.component-name { font-size: 0.78rem; font-weight: 700; margin-bottom: 3px; }
+.component-desc { font-size: 0.65rem; color: var(--text3); }
+
+/* ============================================================
+   EXPORT PANEL
+   ============================================================ */
+.export-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; padding: 20px; }
+.export-card {
+  padding: 20px 16px; border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--bg3); cursor: pointer; transition: all var(--transition); text-align: center;
+}
+.export-card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: var(--shadow2); }
+.export-icon { font-size: 2rem; margin-bottom: 8px; }
+.export-name { font-size: 0.82rem; font-weight: 800; margin-bottom: 4px; }
+.export-desc { font-size: 0.68rem; color: var(--text3); }
+.export-code-area {
+  margin: 12px 20px; padding: 12px; border-radius: var(--radius-sm);
+  background: var(--bg); border: 1px solid var(--border); font-family: var(--font-code);
+  font-size: 0.68rem; color: var(--text2); max-height: 200px; overflow: auto;
+  white-space: pre-wrap; word-break: break-all;
+}
+
+/* ============================================================
+   CHATBOT
+   ============================================================ */
+.chat-fab {
+  position: fixed; bottom: 24px; right: 24px; z-index: 1000;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; box-shadow: 0 8px 24px rgba(108,99,255,0.5);
+  transition: all var(--transition); animation: fabPulse 3s ease-in-out infinite;
+}
+.chat-fab:hover { transform: scale(1.1); box-shadow: 0 12px 32px rgba(108,99,255,0.6); animation: none; }
+@keyframes fabPulse {
+  0%,100% { box-shadow: 0 8px 24px rgba(108,99,255,0.5); }
+  50% { box-shadow: 0 8px 40px rgba(108,99,255,0.8); }
+}
+.chat-badge {
+  position: absolute; top: -4px; right: -4px; width: 18px; height: 18px;
+  background: var(--pink); border-radius: 50%; font-size: 0.6rem; font-weight: 900;
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--bg);
+}
+
+.chat-window {
+  position: fixed; bottom: 90px; right: 24px; z-index: 999;
+  width: var(--chat-w); height: 580px; border-radius: var(--radius-lg);
+  background: var(--bg2); border: 1px solid var(--border2);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(108,99,255,0.1);
+  display: flex; flex-direction: column; overflow: hidden;
+  transform: scale(0.8) translateY(20px); opacity: 0; pointer-events: none;
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  backdrop-filter: blur(20px);
+}
+.chat-window.open { transform: scale(1) translateY(0); opacity: 1; pointer-events: all; }
+
+.chat-header {
+  padding: 16px; background: linear-gradient(135deg, rgba(108,99,255,0.2), rgba(56,189,248,0.1));
+  border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px;
+  flex-shrink: 0;
+}
+.chat-avatar {
+  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+  animation: avatarGlow 2s ease-in-out infinite;
+}
+@keyframes avatarGlow {
+  0%,100% { box-shadow: 0 0 0 0 rgba(108,99,255,0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(108,99,255,0); }
+}
+.chat-header-info { flex: 1; }
+.chat-header-name { font-size: 0.85rem; font-weight: 800; }
+.chat-header-status { font-size: 0.68rem; color: var(--green); display: flex; align-items: center; gap: 4px; }
+.chat-header-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; animation: statusPulse 2s infinite; }
+@keyframes statusPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+.chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { display: flex; gap: 8px; animation: msgSlide 0.3s ease-out; }
+@keyframes msgSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.chat-msg.user { flex-direction: row-reverse; }
+.chat-msg-avatar { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+.chat-msg.ai .chat-msg-avatar { background: linear-gradient(135deg, var(--accent), var(--accent3)); }
+.chat-msg.user .chat-msg-avatar { background: var(--bg5); }
+.chat-bubble {
+  max-width: 85%; padding: 10px 13px; border-radius: 16px; font-size: 0.78rem; line-height: 1.6;
+}
+.chat-msg.ai .chat-bubble { background: var(--bg3); border: 1px solid var(--border); border-bottom-left-radius: 4px; color: var(--text); }
+.chat-msg.user .chat-bubble { background: linear-gradient(135deg, var(--accent), #8b5cf6); border-bottom-right-radius: 4px; color: #fff; }
+
+.chat-typing { display: flex; align-items: center; gap: 4px; padding: 10px 13px; background: var(--bg3); border: 1px solid var(--border); border-radius: 16px; border-bottom-left-radius: 4px; width: fit-content; }
+.typing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); animation: typingAnim 1.2s infinite; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingAnim { 0%,60%,100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-5px); opacity: 1; } }
+
+.chat-score-card {
+  background: var(--bg4); border-radius: 10px; padding: 10px; margin-top: 6px;
+  border: 1px solid var(--border);
+}
+.chat-score-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+.chat-score-label { font-size: 0.68rem; color: var(--text2); }
+.chat-score-val { font-size: 0.75rem; font-weight: 800; }
+.chat-score-bar { height: 3px; background: var(--bg5); border-radius: 10px; overflow: hidden; margin-bottom: 8px; }
+.chat-score-bar-fill { height: 100%; border-radius: 10px; }
+
+.chat-input-area {
+  padding: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: flex-end;
+  background: var(--bg2); flex-shrink: 0;
+}
+.chat-input {
+  flex: 1; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--bg3); color: var(--text); font-size: 0.78rem; font-family: var(--font-main);
+  outline: none; resize: none; max-height: 80px; min-height: 36px;
+  transition: border-color var(--transition);
+}
+.chat-input:focus { border-color: var(--accent); }
+.chat-send-btn {
+  width: 36px; height: 36px; border-radius: 10px; border: none; cursor: pointer;
+  background: linear-gradient(135deg, var(--accent), var(--accent3));
+  color: #fff; font-size: 1rem; display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition); flex-shrink: 0;
+}
+.chat-send-btn:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(108,99,255,0.4); }
+
+.chat-quick-actions { display: flex; gap: 5px; padding: 0 12px 10px; flex-wrap: wrap; }
+.chat-quick-btn {
+  padding: 4px 9px; border-radius: 20px; font-size: 0.65rem; font-weight: 700;
+  border: 1px solid var(--border); background: var(--bg3); color: var(--text2);
+  cursor: pointer; transition: all var(--transition); white-space: nowrap;
+}
+.chat-quick-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(108,99,255,0.08); }
+
+/* ============================================================
+   PORTFOLIO MODE
+   ============================================================ */
+.portfolio-mode { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+.mockup-grid { display: grid; grid-template-columns: 1fr 0.55fr 0.35fr; gap: 16px; align-items: flex-start; }
+.mockup-frame {
+  border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+  border: 1px solid var(--border); position: relative;
+}
+.mockup-label {
+  text-align: center; font-size: 0.68rem; font-weight: 700; color: var(--text3);
+  margin-top: 8px; letter-spacing: 0.5px; text-transform: uppercase;
+}
+.mockup-header {
+  background: var(--bg4); padding: 8px 12px; display: flex; align-items: center; gap: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.mockup-dots { display: flex; gap: 4px; }
+.mockup-dot { width: 8px; height: 8px; border-radius: 50%; }
+.mockup-iframe { width: 100%; height: 300px; border: none; background: #fff; }
+.mockup-iframe.tablet-iframe { height: 260px; }
+.mockup-iframe.mobile-iframe { height: 220px; }
+
+/* ============================================================
+   RECOMMENDATION PANEL
+   ============================================================ */
+.recommendation-panel {
+  margin: 16px; padding: 16px; border-radius: var(--radius); border: 1px solid var(--border2);
+  background: linear-gradient(135deg, rgba(108,99,255,0.08), rgba(56,189,248,0.06));
+  position: relative; overflow: hidden;
+}
+.recommendation-panel::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent3));
+}
+.rec-title { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text3); margin-bottom: 10px; }
+.rec-theme { font-size: 1rem; font-weight: 900; color: var(--text); margin-bottom: 4px; }
+.rec-confidence { font-size: 0.72rem; color: var(--text2); margin-bottom: 8px; }
+.rec-reason { font-size: 0.75rem; color: var(--text2); line-height: 1.6; padding: 8px; background: var(--bg3); border-radius: 8px; border-left: 3px solid var(--accent); }
+
+/* ============================================================
+   DESIGN ADVISOR
+   ============================================================ */
+.advisor-tips { display: flex; flex-direction: column; gap: 8px; margin: 16px; }
+.advisor-tip {
+  display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+  border-radius: var(--radius-sm); background: var(--bg3); border: 1px solid var(--border);
+  transition: all var(--transition); animation: tipAppear 0.4s ease-out both;
+}
+.advisor-tip:hover { border-color: var(--border2); transform: translateX(3px); }
+.tip-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+.tip-text { font-size: 0.75rem; color: var(--text2); line-height: 1.5; }
+.tip-category { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 2px; }
+@keyframes tipAppear { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+
+/* ============================================================
+   FONT COMBINATIONS
+   ============================================================ */
+.font-combo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.font-combo-card {
+  padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--bg3); cursor: pointer; transition: all var(--transition);
+}
+.font-combo-card:hover { border-color: var(--accent); }
+.font-combo-card.active { border-color: var(--accent); background: rgba(108,99,255,0.06); }
+.font-heading { font-size: 0.95rem; font-weight: 800; margin-bottom: 2px; }
+.font-body-sample { font-size: 0.65rem; color: var(--text2); }
+.font-names { font-size: 0.6rem; color: var(--text3); margin-top: 5px; font-family: var(--font-code); }
+
+/* ============================================================
+   LOADING / GENERATING STATE
+   ============================================================ */
+.generating-overlay {
+  position: absolute; inset: 0; background: rgba(10,10,15,0.85);
+  backdrop-filter: blur(8px); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 20px; z-index: 200;
+  opacity: 0; pointer-events: none; transition: opacity var(--transition);
+  border-radius: var(--radius);
+}
+.generating-overlay.active { opacity: 1; pointer-events: all; }
+.gen-spinner {
+  width: 56px; height: 56px; border-radius: 50%;
+  border: 3px solid var(--bg5);
+  border-top-color: var(--accent);
+  border-right-color: var(--accent3);
+  animation: genSpin 0.8s linear infinite;
+}
+@keyframes genSpin { to { transform: rotate(360deg); } }
+.gen-label { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+.gen-steps { font-size: 0.72rem; color: var(--text3); }
+.gen-progress { width: 200px; height: 4px; background: var(--bg5); border-radius: 10px; overflow: hidden; }
+.gen-progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent3)); border-radius: 10px; transition: width 0.4s ease; }
+
+/* ============================================================
+   TOAST NOTIFICATIONS
+   ============================================================ */
+.toast-container { position: fixed; top: 80px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast {
+  padding: 12px 16px; border-radius: var(--radius-sm); background: var(--bg3);
+  border: 1px solid var(--border2); color: var(--text); font-size: 0.78rem; font-weight: 600;
+  box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px;
+  animation: toastIn 0.4s cubic-bezier(0.34,1.56,0.64,1); pointer-events: all;
+  backdrop-filter: blur(16px); min-width: 240px;
+}
+.toast.removing { animation: toastOut 0.3s ease-in forwards; }
+@keyframes toastIn { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+@keyframes toastOut { to { opacity: 0; transform: translateX(100%); } }
+.toast-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+/* ============================================================
+   RANDOM GENERATOR
+   ============================================================ */
+.random-strip {
+  display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border);
+  background: linear-gradient(90deg, rgba(108,99,255,0.05), rgba(56,189,248,0.05));
+}
+
+/* ============================================================
+   MOBILE NAVIGATION
+   ============================================================ */
+.mobile-nav {
+  display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 600;
+  background: var(--bg2); border-top: 1px solid var(--border);
+  backdrop-filter: blur(20px); padding: 8px 0 env(safe-area-inset-bottom, 8px);
+}
+.mobile-nav-items { display: flex; justify-content: space-around; align-items: center; }
+.mobile-nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 6px 12px; border-radius: 10px; cursor: pointer; transition: all var(--transition);
+  color: var(--text3); font-size: 0.58rem; font-weight: 700;
+}
+.mobile-nav-item.active { color: var(--accent); }
+.mobile-nav-icon { font-size: 1.2rem; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 900px) {
+  .sidebar { position: fixed; top: 62px; left: 0; z-index: 400; transform: translateX(-100%); transition: transform var(--transition); }
+  .sidebar.mobile-open { transform: translateX(0); }
+  .mockup-grid { grid-template-columns: 1fr; }
+  .topbar-center { display: none; }
+  .mobile-nav { display: block; }
+  .preview-wrapper { padding: 10px; padding-bottom: 80px; }
+  .chat-window { right: 10px; left: 10px; width: auto; }
+  .analytics-panel { padding: 10px; }
+  .analytics-metric { min-width: 100px; }
+}
+@media (max-width: 500px) {
+  :root { --sidebar-w: 100vw; }
+  .template-grid { grid-template-columns: repeat(2, 1fr); }
+  .score-grid { grid-template-columns: repeat(2, 1fr); }
+  .preview-header { padding: 8px 12px; }
+}
+
+/* ============================================================
+   MISC UTILITIES
+   ============================================================ */
+.glass-card {
+  background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--border);
+  border-radius: var(--radius); transition: all var(--transition);
+}
+.glass-card:hover { background: var(--glass2); border-color: var(--border2); box-shadow: var(--glow); }
+.gradient-text { background: linear-gradient(135deg, var(--accent), var(--accent3), var(--green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.hidden { display: none !important; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.gap-1 { gap: 4px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; }
+.mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; }
+.mb-2 { margin-bottom: 8px; }
+.fw-900 { font-weight: 900; } .fw-800 { font-weight: 800; } .fw-700 { font-weight: 700; }
+.fs-xs { font-size: 0.68rem; } .fs-sm { font-size: 0.78rem; } .fs-md { font-size: 0.9rem; }
+.text-accent { color: var(--accent); } .text-muted { color: var(--text2); } .text-faint { color: var(--text3); }
+.divider { height: 1px; background: var(--border); margin: 8px 0; }
+.overflow-y { overflow-y: auto; }
+
+/* Animated counter */
+.animated-num { display: inline-block; transition: all 0.1s; }
+
+/* Section reveal animation */
+.reveal { opacity: 0; transform: translateY(20px); transition: all 0.6s ease-out; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* Ripple on buttons */
+.btn-ripple { position: relative; overflow: hidden; }
+</style>
+</head>
+<body>
+
+<!-- Scroll Progress Bar -->
+<div id="scrollProgress"></div>
+
+<!-- Background Orbs -->
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="orb orb4"></div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ============================================================
+     TOP NAVIGATION BAR
+     ============================================================ -->
+<nav class="topbar">
+  <!-- Logo -->
+  <a class="topbar-logo" href="#" onclick="return false">
+    <div class="logo-icon">✦</div>
+    <span>AI<span style="color:var(--accent)">LandGen</span></span>
+  </a>
+
+  <!-- Center Tabs -->
+  <div class="topbar-center">
+    <button class="nav-tab active" onclick="switchMainTab('generator')">⚡ Generator</button>
+    <button class="nav-tab" onclick="switchMainTab('preview')">👁 Preview</button>
+    <button class="nav-tab" onclick="switchMainTab('templates')">🎨 Templates</button>
+    <button class="nav-tab" onclick="switchMainTab('components')">🧩 Components</button>
+    <button class="nav-tab" onclick="switchMainTab('history')">🕐 History</button>
+    <button class="nav-tab" onclick="switchMainTab('portfolio')">🏆 Portfolio</button>
+    <button class="nav-tab" onclick="switchMainTab('export')">📤 Export</button>
+  </div>
+
+  <!-- Right Controls -->
+  <div class="topbar-right">
+    <button class="btn-primary btn-ripple" onclick="autoGenerate()" id="autoGenBtn">
+      <span>🎲</span> Auto Design
+    </button>
+    <button class="icon-btn" onclick="toggleTheme()" title="Toggle Theme" id="themeBtn">🌙</button>
+    <button class="icon-btn" onclick="toggleSidebar()" title="Toggle Sidebar" id="sidebarBtn">☰</button>
+  </div>
+</nav>
+
+<!-- ============================================================
+     MAIN APP LAYOUT
+     ============================================================ -->
+<div class="app-layout" id="appLayout">
+
+  <!-- ====================================================
+       SIDEBAR
+       ==================================================== -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Business Info -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">✦ <span>Business Info</span></div>
+
+      <div class="form-group">
+        <label class="form-label">Business Name</label>
+        <input type="text" class="form-input" id="businessName" placeholder="e.g. TechFlow AI" value="TechFlow AI">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Industry</label>
+        <select class="form-select" id="industry">
+          <option value="SaaS">SaaS / Software</option>
+          <option value="Agency">Digital Agency</option>
+          <option value="Startup">Startup</option>
+          <option value="Ecommerce">Ecommerce</option>
+          <option value="Restaurant">Restaurant / Food</option>
+          <option value="Fitness">Fitness / Health</option>
+          <option value="Real Estate">Real Estate</option>
+          <option value="Portfolio">Portfolio</option>
+          <option value="Finance">Finance / Fintech</option>
+          <option value="Education">Education</option>
+          <option value="Healthcare">Healthcare</option>
+          <option value="Creative">Creative / Art</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Product Description</label>
+        <textarea class="form-textarea" id="productDesc" placeholder="Describe your product...">An AI-powered platform that helps startups create stunning landing pages in minutes with smart design and content generation.</textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Target Audience</label>
+        <input type="text" class="form-input" id="targetAudience" placeholder="e.g. Tech founders, SaaS builders" value="Tech founders and startup teams">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tone of Voice</label>
+        <select class="form-select" id="tone">
+          <option value="Professional">Professional</option>
+          <option value="Friendly">Friendly</option>
+          <option value="Bold">Bold & Confident</option>
+          <option value="Minimal">Minimal & Clean</option>
+          <option value="Luxury">Luxury & Premium</option>
+          <option value="Technical">Technical & Precise</option>
+          <option value="Playful">Playful & Creative</option>
+        </select>
+      </div>
+      <button class="btn-primary" style="width:100%;justify-content:center" onclick="generateContent()" id="generateBtn">
+        <span>✦</span> Generate Landing Page
+      </button>
+    </div>
+
+    <!-- Design Style -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">🎨 <span>Design Style</span></div>
+      <div class="style-grid" id="styleGrid">
+        <div class="style-card active" data-style="SaaS" onclick="selectStyle('SaaS',this)">
+          <span class="style-emoji">🚀</span> SaaS
+        </div>
+        <div class="style-card" data-style="Startup" onclick="selectStyle('Startup',this)">
+          <span class="style-emoji">⚡</span> Startup
+        </div>
+        <div class="style-card" data-style="Corporate" onclick="selectStyle('Corporate',this)">
+          <span class="style-emoji">🏢</span> Corporate
+        </div>
+        <div class="style-card" data-style="Luxury" onclick="selectStyle('Luxury',this)">
+          <span class="style-emoji">💎</span> Luxury
+        </div>
+        <div class="style-card" data-style="Creative" onclick="selectStyle('Creative',this)">
+          <span class="style-emoji">🎭</span> Creative
+        </div>
+        <div class="style-card" data-style="Tech" onclick="selectStyle('Tech',this)">
+          <span class="style-emoji">🤖</span> Tech
+        </div>
+        <div class="style-card" data-style="Minimal" onclick="selectStyle('Minimal',this)">
+          <span class="style-emoji">◽</span> Minimal
+        </div>
+        <div class="style-card" data-style="Agency" onclick="selectStyle('Agency',this)">
+          <span class="style-emoji">🎯</span> Agency
+        </div>
+      </div>
+    </div>
+
+    <!-- Color Palette -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">🎨 <span>Color Palette</span></div>
+      <button class="btn-secondary" style="width:100%;justify-content:center;margin-bottom:10px" onclick="generatePalette()">
+        <span>✨</span> Generate Palette
+      </button>
+      <div class="palette-display" id="paletteDisplay">
+        <div class="palette-swatch" style="background:#6c63ff" title="Primary" onclick="copyColor('#6c63ff')">
+          <span class="swatch-label">Primary</span>
+        </div>
+        <div class="palette-swatch" style="background:#38bdf8" title="Secondary" onclick="copyColor('#38bdf8')">
+          <span class="swatch-label">Secondary</span>
+        </div>
+        <div class="palette-swatch" style="background:#22d3a5" title="Accent" onclick="copyColor('#22d3a5')">
+          <span class="swatch-label">Accent</span>
+        </div>
+        <div class="palette-swatch" style="background:#0f0f1a" title="Background" onclick="copyColor('#0f0f1a')">
+          <span class="swatch-label">BG</span>
+        </div>
+      </div>
+      <div style="margin-top:18px"></div>
+    </div>
+
+    <!-- Typography -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Aa <span>Typography</span></div>
+      <div class="font-combo-grid" id="fontGrid">
+        <div class="font-combo-card active" data-fonts='["Plus Jakarta Sans","Inter"]' onclick="selectFonts(this)">
+          <div class="font-heading" style="font-family:'Plus Jakarta Sans'">Heading</div>
+          <div class="font-body-sample" style="font-family:'Inter'">Body text sample</div>
+          <div class="font-names">Jakarta / Inter</div>
+        </div>
+        <div class="font-combo-card" data-fonts='["Georgia","system-ui"]' onclick="selectFonts(this)">
+          <div class="font-heading" style="font-family:Georgia">Heading</div>
+          <div class="font-body-sample" style="font-family:system-ui">Body text sample</div>
+          <div class="font-names">Georgia / System</div>
+        </div>
+        <div class="font-combo-card" data-fonts='["Fira Code","Inter"]' onclick="selectFonts(this)">
+          <div class="font-heading" style="font-family:'Fira Code'">Heading</div>
+          <div class="font-body-sample" style="font-family:'Inter'">Body text sample</div>
+          <div class="font-names">FiraCode / Inter</div>
+        </div>
+        <div class="font-combo-card" data-fonts='["Impact","Verdana"]' onclick="selectFonts(this)">
+          <div class="font-heading" style="font-family:Impact">Heading</div>
+          <div class="font-body-sample" style="font-family:Verdana;font-size:0.58rem">Body sample</div>
+          <div class="font-names">Impact / Verdana</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Builder -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">🔧 <span>Section Builder</span></div>
+      <div class="section-toggle-list" id="sectionToggles">
+        <div class="section-toggle-item active" data-section="hero" onclick="toggleSection('hero',this)">
+          <span class="section-icon">🏠</span>
+          <span class="section-name">Hero Section</span>
+          <label class="toggle" onclick="event.stopPropagation()">
+            <input type="checkbox" checked onchange="toggleSection('hero', this.closest('.section-toggle-item'))">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="section-toggle-item active" data-section="features" onclick="toggleSection('features',this)">
+          <span class="section-icon">⚡</span>
+          <span class="section-name">Features</span>
+          <label class="toggle" onclick="event.stopPropagation()">
+            <input type="checkbox" checked onchange="toggleSection('features', this.closest('.section-toggle-item'))">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="section-toggle-item active" data-section="benefits" onclick="toggleSection('benefits',this)">
+          <span class="section-icon">✅</span>
+          <span class="section-name">Benefits</span>
+          <label class="toggle" onclick="event.stopPropagation()">
+            <input type="checkbox" checked onchange="toggleSection('benefits', this.closest('.section-toggle-item'))">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="section-toggle-item active" data-section="pricing" onclick="toggleSection('pricing',this)">
+          <span class="section-icon">💰</span>
+          <span class="section-name">Pricing</span>
+          <label class="toggle" onclick="event.stopPropagation()">
+            <input type="checkbox" checked onchange="toggleSection('pricing', this.closest('.section-toggle-item'))">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="section-toggle-item active" data-section="testimonials" onclick="toggleSection('testimonials',this)">
+          <span class="section-icon">💬</span>
+          <span class="section-name">Testimonials</span>
+          <label class="toggle" onclick="event.stopPropagation()">
+            <input type="checkbox" checked onchange="toggleSection('testimonials', this.closest('.section-toggle-item'))">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="section-toggle-item active" data-section="faq" onclick="toggleSection('faq',this)">
+          <span class="section-icon">❓</span>
+          <span class="section-name">FAQ</span>
+          <label class="toggle" onclick="event.stopPropagation()">
+            <input type="checkbox" checked onchange="toggleSection('faq', this.closest('.section-toggle-item'))">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="section-toggle-item active" data-section="cta" onclick="toggleSection('cta',this)">
+          <span class="section-icon">🎯</span>
+          <span class="section-name">CTA Section</span>
+          <label class="toggle" onclick="event.stopPropagation()">
+            <input type="checkbox" checked onchange="toggleSection('cta', this.closest('.section-toggle-item'))">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="section-toggle-item active" data-section="footer" onclick="toggleSection('footer',this)">
+          <span class="section-icon">📄</span>
+          <span class="section-name">Footer</span>
+          <label class="toggle" onclick="event.stopPropagation()">
+            <input type="checkbox" checked onchange="toggleSection('footer', this.closest('.section-toggle-item'))">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Random Generator -->
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">🎲 <span>Random Generator</span></div>
+      <div style="display:flex;flex-direction:column;gap:7px">
+        <button class="btn-ghost" style="width:100%;justify-content:flex-start" onclick="randomBusinessIdea()">💡 Random Business Idea</button>
+        <button class="btn-ghost" style="width:100%;justify-content:flex-start" onclick="randomHeadline()">✍️ Random Headline</button>
+        <button class="btn-ghost" style="width:100%;justify-content:flex-start" onclick="randomStyle()">🎨 Random Style</button>
+        <button class="btn-ghost" style="width:100%;justify-content:flex-start" onclick="generatePalette()">🌈 Random Color Palette</button>
+      </div>
+    </div>
+
+    <!-- Design Advisor -->
+    <div class="sidebar-section" id="advisorSection">
+      <div class="sidebar-section-title">🧠 <span>AI Design Advisor</span></div>
+      <div id="advisorTips" class="advisor-tips" style="margin:0">
+        <div class="advisor-tip">
+          <span class="tip-icon">💡</span>
+          <div>
+            <div class="tip-category text-faint">Getting Started</div>
+            <div class="tip-text">Fill in your business details and click Generate to receive personalized design recommendations.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Theme Recommendation -->
+    <div class="sidebar-section" id="recommendationSection">
+      <div class="sidebar-section-title">🎯 <span>Theme Recommendation</span></div>
+      <div id="themeRecommendation" style="padding:10px 0;font-size:0.75rem;color:var(--text3);text-align:center">
+        Generate a landing page to see AI theme recommendations
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ====================================================
+       MAIN CONTENT AREA
+       ==================================================== -->
+  <main class="main-content">
+
+    <!-- Content Tabs -->
+    <div class="content-tabs" id="mainTabs">
+      <div class="content-tab active" id="tab-generator" onclick="switchView('generator',this)">⚡ Generator</div>
+      <div class="content-tab" id="tab-preview" onclick="switchView('preview',this)">👁 Preview</div>
+      <div class="content-tab" id="tab-templates" onclick="switchView('templates',this)">🎨 Templates</div>
+      <div class="content-tab" id="tab-components" onclick="switchView('components',this)">🧩 Components</div>
+      <div class="content-tab" id="tab-history" onclick="switchView('history',this)">🕐 History</div>
+      <div class="content-tab" id="tab-portfolio" onclick="switchView('portfolio',this)">🏆 Portfolio</div>
+      <div class="content-tab" id="tab-export" onclick="switchView('export',this)">📤 Export</div>
+    </div>
+
+    <!-- ============= GENERATOR VIEW ============= -->
+    <div class="tab-content active" id="view-generator" style="flex-direction:column">
+
+      <!-- Preview Header -->
+      <div class="preview-header">
+        <span class="preview-title">Live Preview</span>
+        <div class="preview-device-btns">
+          <button class="device-btn active" onclick="setDevice('desktop',this)">🖥 Desktop</button>
+          <button class="device-btn" onclick="setDevice('tablet',this)">📱 Tablet</button>
+          <button class="device-btn" onclick="setDevice('mobile',this)">📲 Mobile</button>
+        </div>
+        <div class="preview-scroll-nav">
+          <button class="scroll-nav-btn" onclick="scrollPreviewTo('hero')">Hero</button>
+          <button class="scroll-nav-btn" onclick="scrollPreviewTo('features')">Features</button>
+          <button class="scroll-nav-btn" onclick="scrollPreviewTo('pricing')">Pricing</button>
+          <button class="scroll-nav-btn" onclick="scrollPreviewTo('testimonials')">Testimonials</button>
+          <button class="scroll-nav-btn" onclick="scrollPreviewTo('faq')">FAQ</button>
+          <button class="scroll-nav-btn" onclick="scrollPreviewTo('footer')">Footer</button>
+          <button class="scroll-nav-btn" onclick="scrollPreviewTop()">⬆</button>
+          <button class="scroll-nav-btn" onclick="scrollPreviewBottom()">⬇</button>
+        </div>
+      </div>
+
+      <!-- Preview Area -->
+      <div class="preview-area">
+        <div class="preview-wrapper" id="previewWrapper">
+          <div class="preview-frame-container" id="previewContainer">
+            <div class="preview-placeholder" id="previewPlaceholder">
+              <div class="placeholder-icon">✦</div>
+              <div class="placeholder-title gradient-text">AI Landing Page Generator</div>
+              <div class="placeholder-sub">Fill in your business details in the sidebar and click <strong>Generate Landing Page</strong> to create a stunning preview.</div>
+              <button class="btn-primary" onclick="generateContent()">
+                <span>✦</span> Generate Now
+              </button>
+            </div>
+            <iframe id="previewFrame" class="hidden"></iframe>
+            <div class="generating-overlay" id="generatingOverlay">
+              <div class="gen-spinner"></div>
+              <div class="gen-label" id="genLabel">Generating your landing page...</div>
+              <div class="gen-steps" id="genSteps">Analyzing business profile</div>
+              <div class="gen-progress"><div class="gen-progress-bar" id="genProgressBar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analytics Panel -->
+        <div class="analytics-panel" id="analyticsPanel">
+          <div class="analytics-metric">
+            <span class="metric-label">Readability</span>
+            <span class="metric-value" id="metricReadability" style="color:var(--green)">—</span>
+            <div class="metric-bar"><div class="metric-bar-fill" id="barReadability" style="width:0%;background:var(--green)"></div></div>
+          </div>
+          <div class="analytics-metric">
+            <span class="metric-label">Conversion</span>
+            <span class="metric-value" id="metricConversion" style="color:var(--accent)">—</span>
+            <div class="metric-bar"><div class="metric-bar-fill" id="barConversion" style="width:0%;background:var(--accent)"></div></div>
+          </div>
+          <div class="analytics-metric">
+            <span class="metric-label">CTA Strength</span>
+            <span class="metric-value" id="metricCTA" style="color:var(--accent3)">—</span>
+            <div class="metric-bar"><div class="metric-bar-fill" id="barCTA" style="width:0%;background:var(--accent3)"></div></div>
+          </div>
+          <div class="analytics-metric">
+            <span class="metric-label">Content Quality</span>
+            <span class="metric-value" id="metricContent" style="color:var(--pink)">—</span>
+            <div class="metric-bar"><div class="metric-bar-fill" id="barContent" style="width:0%;background:var(--pink)"></div></div>
+          </div>
+          <div class="analytics-metric">
+            <span class="metric-label">UX Score</span>
+            <span class="metric-value" id="metricUX" style="color:var(--orange)">—</span>
+            <div class="metric-bar"><div class="metric-bar-fill" id="barUX" style="width:0%;background:var(--orange)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= PREVIEW VIEW (FULL PREVIEW) ============= -->
+    <div class="tab-content" id="view-preview">
+      <div style="flex:1;display:flex;flex-direction:column;overflow:hidden">
+        <div class="preview-header">
+          <span class="preview-title">Full Page Preview</span>
+          <div class="preview-device-btns">
+            <button class="device-btn active" onclick="setDevice2('desktop',this)">🖥 Desktop</button>
+            <button class="device-btn" onclick="setDevice2('tablet',this)">📱 Tablet</button>
+            <button class="device-btn" onclick="setDevice2('mobile',this)">📲 Mobile</button>
+          </div>
+          <div class="preview-scroll-nav">
+            <button class="scroll-nav-btn" onclick="scrollPreviewTo('hero')">Hero</button>
+            <button class="scroll-nav-btn" onclick="scrollPreviewTo('features')">Features</button>
+            <button class="scroll-nav-btn" onclick="scrollPreviewTo('pricing')">Pricing</button>
+            <button class="scroll-nav-btn" onclick="scrollPreviewTo('testimonials')">Reviews</button>
+            <button class="scroll-nav-btn" onclick="scrollPreviewTo('faq')">FAQ</button>
+            <button class="scroll-nav-btn" onclick="scrollPreviewTo('footer')">Footer</button>
+          </div>
+        </div>
+        <div style="flex:1;overflow:auto;padding:16px;background:var(--bg)">
+          <div id="fullPreviewContainer" style="width:100%;max-width:1200px;margin:0 auto;min-height:400px;border-radius:16px;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow)">
+            <iframe id="previewFrame2" style="width:100%;height:700px;border:none;background:#fff"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= TEMPLATES VIEW ============= -->
+    <div class="tab-content" id="view-templates" style="overflow:hidden">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);background:var(--bg2);display:flex;align-items:center;gap:12px">
+        <span style="font-weight:800;font-size:0.9rem">🎨 Template Gallery</span>
+        <span class="badge badge-purple">7 Templates</span>
+        <span style="flex:1"></span>
+        <span style="font-size:0.75rem;color:var(--text2)">Click to load template</span>
+      </div>
+      <div class="template-grid overflow-y">
+        <!-- Templates injected by JS -->
+      </div>
+    </div>
+
+    <!-- ============= COMPONENTS VIEW ============= -->
+    <div class="tab-content" id="view-components" style="overflow:hidden;flex-direction:column">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);background:var(--bg2);display:flex;align-items:center;gap:12px">
+        <span style="font-weight:800;font-size:0.9rem">🧩 Component Library</span>
+        <span class="badge badge-blue">Interactive Blocks</span>
+      </div>
+      <div class="component-grid overflow-y">
+        <!-- Components injected by JS -->
+      </div>
+    </div>
+
+    <!-- ============= HISTORY VIEW ============= -->
+    <div class="tab-content" id="view-history" style="overflow:hidden;flex-direction:column">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);background:var(--bg2);display:flex;align-items:center;gap:12px">
+        <span style="font-weight:800;font-size:0.9rem">🕐 Generation History</span>
+        <span class="badge badge-green" id="historyCount">0 Projects</span>
+        <button class="btn-ghost" onclick="clearHistory()" style="margin-left:auto">🗑 Clear All</button>
+      </div>
+      <div class="history-list overflow-y" id="historyList">
+        <div style="text-align:center;padding:40px;color:var(--text3)">
+          <div style="font-size:2rem;margin-bottom:10px">📭</div>
+          <div>No projects yet. Generate your first landing page!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============= PORTFOLIO VIEW ============= -->
+    <div class="tab-content" id="view-portfolio" style="overflow:hidden">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);background:var(--bg2);display:flex;align-items:center;gap:12px">
+        <span style="font-weight:800;font-size:0.9rem">🏆 Portfolio Mode</span>
+        <span class="badge badge-orange">Multi-Device Mockup</span>
+        <button class="btn-primary" style="margin-left:auto" onclick="generatePortfolioScore()">📊 Portfolio Review</button>
+      </div>
+      <div class="portfolio-mode overflow-y">
+
+        <!-- Score Cards -->
+        <div style="padding:0 0 4px">
+          <div style="font-size:0.72rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text3);padding:0 4px 10px">Portfolio Scores</div>
+          <div class="score-grid" style="padding:0">
+            <div class="score-card">
+              <div class="score-ring">
+                <svg viewBox="0 0 70 70"><circle class="score-ring-track" cx="35" cy="35" r="30"></circle><circle class="score-ring-fill" cx="35" cy="35" r="30" id="ring-overall" stroke="#6c63ff" stroke-dasharray="188.5" stroke-dashoffset="188.5"></circle></svg>
+                <span class="score-number gradient-text" id="score-overall">—</span>
+              </div>
+              <div class="score-label">Overall</div>
+            </div>
+            <div class="score-card">
+              <div class="score-ring">
+                <svg viewBox="0 0 70 70"><circle class="score-ring-track" cx="35" cy="35" r="30"></circle><circle class="score-ring-fill" cx="35" cy="35" r="30" id="ring-design" stroke="#38bdf8" stroke-dasharray="188.5" stroke-dashoffset="188.5"></circle></svg>
+                <span class="score-number" style="color:var(--accent3)" id="score-design">—</span>
+              </div>
+              <div class="score-label">Design</div>
+            </div>
+            <div class="score-card">
+              <div class="score-ring">
+                <svg viewBox="0 0 70 70"><circle class="score-ring-track" cx="35" cy="35" r="30"></circle><circle class="score-ring-fill" cx="35" cy="35" r="30" id="ring-conversion" stroke="#22d3a5" stroke-dasharray="188.5" stroke-dashoffset="188.5"></circle></svg>
+                <span class="score-number" style="color:var(--green)" id="score-conversion">—</span>
+              </div>
+              <div class="score-label">Conversion</div>
+            </div>
+            <div class="score-card">
+              <div class="score-ring">
+                <svg viewBox="0 0 70 70"><circle class="score-ring-track" cx="35" cy="35" r="30"></circle><circle class="score-ring-fill" cx="35" cy="35" r="30" id="ring-ux" stroke="#f472b6" stroke-dasharray="188.5" stroke-dashoffset="188.5"></circle></svg>
+                <span class="score-number" style="color:var(--pink)" id="score-ux">—</span>
+              </div>
+              <div class="score-label">UX Score</div>
+            </div>
+            <div class="score-card">
+              <div class="score-ring">
+                <svg viewBox="0 0 70 70"><circle class="score-ring-track" cx="35" cy="35" r="30"></circle><circle class="score-ring-fill" cx="35" cy="35" r="30" id="ring-brand" stroke="#fb923c" stroke-dasharray="188.5" stroke-dashoffset="188.5"></circle></svg>
+                <span class="score-number" style="color:var(--orange)" id="score-brand">—</span>
+              </div>
+              <div class="score-label">Branding</div>
+            </div>
+            <div class="score-card">
+              <div class="score-ring">
+                <svg viewBox="0 0 70 70"><circle class="score-ring-track" cx="35" cy="35" r="30"></circle><circle class="score-ring-fill" cx="35" cy="35" r="30" id="ring-access" stroke="#facc15" stroke-dasharray="188.5" stroke-dashoffset="188.5"></circle></svg>
+                <span class="score-number" style="color:var(--yellow)" id="score-access">—</span>
+              </div>
+              <div class="score-label">Accessibility</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Portfolio Verdict -->
+        <div id="portfolioVerdict" style="padding:16px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);text-align:center;color:var(--text3);font-size:0.82rem">
+          Generate a landing page to see portfolio verdict
+        </div>
+
+        <!-- Multi-Device Mockup -->
+        <div>
+          <div style="font-size:0.72rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:12px">Multi-Device Preview</div>
+          <div class="mockup-grid">
+            <div>
+              <div class="mockup-frame">
+                <div class="mockup-header">
+                  <div class="mockup-dots">
+                    <div class="mockup-dot" style="background:#ff5f57"></div>
+                    <div class="mockup-dot" style="background:#febc2e"></div>
+                    <div class="mockup-dot" style="background:#28c840"></div>
+                  </div>
+                  <div style="flex:1;height:14px;background:var(--bg5);border-radius:6px;margin:0 8px;font-size:0.55rem;display:flex;align-items:center;justify-content:center;color:var(--text3)">yoursite.com</div>
+                </div>
+                <iframe id="mockupDesktop" class="mockup-iframe" style="height:320px"></iframe>
+              </div>
+              <div class="mockup-label">🖥 Desktop</div>
+            </div>
+            <div>
+              <div class="mockup-frame">
+                <div class="mockup-header" style="padding:6px 10px">
+                  <div class="mockup-dots">
+                    <div class="mockup-dot" style="background:#ff5f57;width:6px;height:6px"></div>
+                    <div class="mockup-dot" style="background:#febc2e;width:6px;height:6px"></div>
+                    <div class="mockup-dot" style="background:#28c840;width:6px;height:6px"></div>
+                  </div>
+                </div>
+                <iframe id="mockupTablet" class="mockup-iframe tablet-iframe"></iframe>
+              </div>
+              <div class="mockup-label">📱 Tablet</div>
+            </div>
+            <div>
+              <div class="mockup-frame" style="max-width:200px">
+                <div class="mockup-header" style="padding:5px 8px">
+                  <div style="width:30px;height:4px;background:var(--bg5);border-radius:10px;margin:0 auto"></div>
+                </div>
+                <iframe id="mockupMobile" class="mockup-iframe mobile-iframe"></iframe>
+              </div>
+              <div class="mockup-label">📲 Mobile</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attractiveness Detector -->
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:16px" id="attractivenessPanel">
+          <div style="font-size:0.72rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--text3);margin-bottom:12px">✨ Attractiveness Detector</div>
+          <div id="attractivenessContent" style="color:var(--text3);font-size:0.78rem;text-align:center;padding:20px">
+            Generate a landing page to see attractiveness scores
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============= EXPORT VIEW ============= -->
+    <div class="tab-content" id="view-export" style="overflow:hidden">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);background:var(--bg2);display:flex;align-items:center;gap:12px">
+        <span style="font-weight:800;font-size:0.9rem">📤 Export & Share</span>
+      </div>
+      <div style="overflow-y:auto;flex:1">
+        <div class="export-grid">
+          <div class="export-card" onclick="exportHTML()">
+            <div class="export-icon">📄</div>
+            <div class="export-name">Copy HTML</div>
+            <div class="export-desc">Full page HTML code</div>
+          </div>
+          <div class="export-card" onclick="exportCSS()">
+            <div class="export-icon">🎨</div>
+            <div class="export-name">Copy CSS</div>
+            <div class="export-desc">Stylesheet code</div>
+          </div>
+          <div class="export-card" onclick="exportContent()">
+            <div class="export-icon">📝</div>
+            <div class="export-name">Copy Content</div>
+            <div class="export-desc">All generated text</div>
+          </div>
+          <div class="export-card" onclick="exportJSON()">
+            <div class="export-icon">⚙️</div>
+            <div class="export-name">Download JSON</div>
+            <div class="export-desc">Configuration file</div>
+          </div>
+          <div class="export-card" onclick="saveToFavorites()">
+            <div class="export-icon">⭐</div>
+            <div class="export-name">Save Favorite</div>
+            <div class="export-desc">Add to saved pages</div>
+          </div>
+          <div class="export-card" onclick="shareProject()">
+            <div class="export-icon">🔗</div>
+            <div class="export-name">Share Project</div>
+            <div class="export-desc">Copy share link</div>
+          </div>
+        </div>
+        <div id="exportCodeArea" class="hidden export-code-area"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Mobile Bottom Navigation -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-items">
+    <div class="mobile-nav-item active" onclick="switchView('generator',null);setMobileNav(this)">
+      <span class="mobile-nav-icon">⚡</span>Generator
+    </div>
+    <div class="mobile-nav-item" onclick="switchView('templates',null);setMobileNav(this)">
+      <span class="mobile-nav-icon">🎨</span>Templates
+    </div>
+    <div class="mobile-nav-item" onclick="toggleSidebar()">
+      <span class="mobile-nav-icon">⚙️</span>Settings
+    </div>
+    <div class="mobile-nav-item" onclick="switchView('history',null);setMobileNav(this)">
+      <span class="mobile-nav-icon">🕐</span>History
+    </div>
+    <div class="mobile-nav-item" onclick="switchView('export',null);setMobileNav(this)">
+      <span class="mobile-nav-icon">📤</span>Export
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================================
+     AI CHATBOT
+     ============================================================ -->
+<button class="chat-fab" onclick="toggleChat()" id="chatFab" title="AI Design Analyst">
+  🤖
+  <div class="chat-badge" id="chatBadge">3</div>
+</button>
+
+<div class="chat-window" id="chatWindow">
+  <div class="chat-header">
+    <div class="chat-avatar">🤖</div>
+    <div class="chat-header-info">
+      <div class="chat-header-name">AI Design Analyst</div>
+      <div class="chat-header-status">Online — Ready to analyze</div>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="icon-btn" onclick="clearChatHistory()" title="Clear Chat" style="width:28px;height:28px;border-radius:6px;font-size:12px">🗑</button>
+      <button class="icon-btn" onclick="toggleChat()" style="width:28px;height:28px;border-radius:6px;font-size:12px">✕</button>
+    </div>
+  </div>
+
+  <div class="chat-messages" id="chatMessages">
+    <!-- Initial messages injected by JS -->
+  </div>
+
+  <div class="chat-quick-actions">
+    <button class="chat-quick-btn" onclick="chatAnalyze()">📊 Analyze Page</button>
+    <button class="chat-quick-btn" onclick="chatScore()">🏆 Get Scores</button>
+    <button class="chat-quick-btn" onclick="chatPortfolioReview()">💼 Portfolio Review</button>
+    <button class="chat-quick-btn" onclick="chatUXTips()">💡 UX Tips</button>
+    <button class="chat-quick-btn" onclick="chatCompare()">🔍 Compare Style</button>
+  </div>
+
+  <div class="chat-input-area">
+    <textarea class="chat-input" id="chatInput" placeholder="Ask about your landing page..." rows="1" onkeydown="handleChatKey(event)"></textarea>
+    <button class="chat-send-btn" onclick="sendChatMessage()">➤</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   GLOBAL STATE
+   ============================================================ */
+const state = {
+  currentStyle: 'SaaS',
+  currentFonts: ['Plus Jakarta Sans', 'Inter'],
+  currentPalette: { primary: '#6c63ff', secondary: '#38bdf8', accent: '#22d3a5', bg: '#0a0a0f' },
+  sections: { hero:true, features:true, benefits:true, pricing:true, testimonials:true, faq:true, cta:true, footer:true },
+  generatedContent: null,
+  isDark: true,
+  chatOpen: false,
+  history: JSON.parse(localStorage.getItem('lpg_history') || '[]'),
+  favorites: JSON.parse(localStorage.getItem('lpg_favorites') || '[]'),
+  currentDevice: 'desktop',
+  previewHTML: '',
+};
+
+/* ============================================================
+   CONTENT DATABASE — AI-STYLE GENERATION
+   ============================================================ */
+const CONTENT_DB = {
+  headlines: {
+    SaaS: ["Scale Your Vision, Ship Faster Than Ever", "The Platform That Turns Ideas Into Revenue", "Build Smarter. Launch Faster. Grow Bigger.", "Your Next-Gen SaaS Workflow Starts Here", "Automate Everything. Focus on What Matters."],
+    Startup: ["The Future of {industry} Starts Today", "Move Fast, Build Smart, Disrupt Markets", "From Zero to Launch in Record Time", "Your Startup Deserves World-Class Tools", "Innovate Without Limits. Scale Without Fear."],
+    Corporate: ["Enterprise-Grade Solutions for Modern Business", "Trusted by Fortune 500. Built for Everyone.", "Professional Excellence, Delivered.", "Transform Your Organization with Confidence", "Strategic Growth Starts with the Right Partner."],
+    Luxury: ["Crafted for Those Who Demand the Best", "Exquisite Design. Flawless Performance.", "Where Elegance Meets Innovation", "The Premium Standard in {industry}", "Because Excellence Has No Compromises."],
+    Creative: ["Where Ideas Come to Life", "Unleash Your Creative Potential", "Design Without Boundaries. Create Without Limits.", "Beautiful Work. Powerful Impact.", "Your Canvas. Your Vision. Our Platform."],
+    Tech: ["Next-Level Performance. Zero Compromise.", "AI-Powered. Developer-Approved.", "Ship Code Faster with Intelligent Automation", "The Dev Platform Built for the Future", "High Performance. Low Complexity. Pure Power."],
+    Minimal: ["Simplicity is the Ultimate Sophistication", "Less Noise. More Impact.", "Clean Design. Powerful Results.", "The Minimalist's Choice for Modern Business", "Simple Tools. Extraordinary Outcomes."],
+    Agency: ["We Build Brands That Command Attention", "Strategy + Design = Unstoppable Growth", "Your Vision, Our Expertise, Remarkable Results", "Where Creative Minds Meet Business Goals", "Award-Winning Work. Real-World Results."]
+  },
+  subheadlines: {
+    SaaS: "Empower your team with AI-driven tools that automate workflows, accelerate growth, and deliver measurable results from day one.",
+    Startup: "Join thousands of founders who chose {name} to build, launch, and scale their products faster than the competition.",
+    Corporate: "Delivering enterprise-grade solutions with the reliability, security, and scalability that industry leaders depend on.",
+    Luxury: "Every detail crafted to perfection. Every experience designed for the extraordinary. Discover the difference quality makes.",
+    Creative: "A platform built by creatives, for creatives. Express your vision with tools that keep up with your imagination.",
+    Tech: "Engineered for performance, built for scale. The developer-first platform that powers the next generation of applications.",
+    Minimal: "Streamlined. Focused. Effective. Remove the clutter and concentrate on what truly drives your success.",
+    Agency: "From brand strategy to digital execution, we deliver creative solutions that move markets and inspire audiences."
+  },
+  ctas: {
+    SaaS: ["Start Free Trial", "Get Started Free", "Launch Your Dashboard", "Try Free for 14 Days"],
+    Startup: ["Join the Waitlist", "Get Early Access", "Start Building Today", "Launch in Minutes"],
+    Corporate: ["Schedule a Demo", "Contact Sales", "Request a Consultation", "Learn More"],
+    Luxury: ["Experience the Difference", "Reserve Your Spot", "Discover More", "Begin Your Journey"],
+    Creative: ["Start Creating", "Explore the Platform", "Unleash Your Potential", "Try It Free"],
+    Tech: ["Deploy Now", "Get API Access", "Clone Repository", "View Documentation"],
+    Minimal: ["Get Started", "Learn More", "See Pricing", "Try It Now"],
+    Agency: ["View Our Work", "Start a Project", "Book a Call", "Get a Proposal"]
+  },
+  features: {
+    SaaS: [
+      { icon: '⚡', title: 'Lightning Fast', desc: 'Process thousands of operations per second with our optimized infrastructure.' },
+      { icon: '🔒', title: 'Enterprise Security', desc: 'Bank-level encryption and SOC2 compliance protect your data at all times.' },
+      { icon: '🤖', title: 'AI Automation', desc: 'Let intelligent automation handle repetitive tasks while you focus on growth.' },
+      { icon: '📊', title: 'Advanced Analytics', desc: 'Real-time insights and custom dashboards to track every metric that matters.' },
+      { icon: '🔗', title: '500+ Integrations', desc: 'Connect with your favorite tools via native integrations and open APIs.' },
+      { icon: '🌍', title: 'Global Scale', desc: 'Deploy to 40+ regions worldwide with 99.99% uptime guarantee.' }
+    ],
+    Startup: [
+      { icon: '🚀', title: 'Launch Ready', desc: 'Ship your product to market in days, not months.' },
+      { icon: '💰', title: 'Investor Friendly', desc: 'Built-in metrics and reporting that impresses investors.' },
+      { icon: '🔧', title: 'No-Code Friendly', desc: 'Build powerful products without writing a single line of code.' },
+      { icon: '📈', title: 'Growth Tools', desc: 'Built-in growth hacking tools to accelerate your user acquisition.' },
+      { icon: '🤝', title: 'Collaboration', desc: 'Real-time collaboration features for distributed teams.' },
+      { icon: '📱', title: 'Mobile First', desc: 'Every feature designed for the mobile-first generation.' }
+    ],
+    Agency: [
+      { icon: '🎨', title: 'Creative Tools', desc: 'Professional design tools that bring your creative vision to life.' },
+      { icon: '📋', title: 'Project Management', desc: 'Keep every client project on track with smart workflows.' },
+      { icon: '💼', title: 'White Label', desc: 'Present a branded experience to every client you serve.' },
+      { icon: '📊', title: 'Client Reporting', desc: 'Automated, beautiful reports that showcase your results.' },
+      { icon: '🔄', title: 'Workflow Automation', desc: 'Eliminate manual tasks and focus on creative work.' },
+      { icon: '💬', title: 'Client Portal', desc: 'Give clients visibility into projects without the chaos.' }
+    ],
+    Ecommerce: [
+      { icon: '🛒', title: 'Smart Cart', desc: 'AI-powered cart suggestions that increase average order value by 35%.' },
+      { icon: '💳', title: 'One-Click Checkout', desc: 'Streamlined checkout reduces abandonment by up to 60%.' },
+      { icon: '📦', title: 'Inventory Management', desc: 'Real-time stock tracking across all your sales channels.' },
+      { icon: '🔍', title: 'Smart Search', desc: 'AI-powered product search that understands natural language queries.' },
+      { icon: '📱', title: 'Mobile Commerce', desc: 'Fully optimized mobile shopping experience for maximum conversions.' },
+      { icon: '📊', title: 'Sales Analytics', desc: 'Deep insights into customer behavior and purchasing patterns.' }
+    ],
+    Restaurant: [
+      { icon: '🍽️', title: 'Online Reservations', desc: 'Effortless table booking with real-time availability management.' },
+      { icon: '📱', title: 'Mobile Ordering', desc: 'Contactless QR code ordering for a seamless dining experience.' },
+      { icon: '👨‍🍳', title: 'Chef Specials', desc: 'Showcase daily specials with stunning food photography displays.' },
+      { icon: '⭐', title: 'Loyalty Program', desc: 'Built-in rewards system that keeps customers coming back.' },
+      { icon: '🚗', title: 'Delivery Integration', desc: 'Seamless integration with all major delivery platforms.' },
+      { icon: '📊', title: 'Revenue Analytics', desc: 'Track peak hours, popular dishes, and revenue trends in real-time.' }
+    ],
+    Fitness: [
+      { icon: '💪', title: 'AI Workout Plans', desc: 'Personalized workout programs that adapt to your progress and goals.' },
+      { icon: '🥗', title: 'Nutrition Tracking', desc: 'Smart meal planning with macro tracking and recipe suggestions.' },
+      { icon: '📊', title: 'Progress Analytics', desc: 'Visual progress tracking with milestone celebrations.' },
+      { icon: '🎯', title: 'Goal Setting', desc: 'SMART goal framework with accountability check-ins.' },
+      { icon: '🤝', title: 'Community', desc: 'Connect with thousands of motivated people on their fitness journey.' },
+      { icon: '📱', title: 'Wearable Sync', desc: 'Integrate with all major fitness trackers and smartwatches.' }
+    ],
+    'Real Estate': [
+      { icon: '🏠', title: 'Smart Listings', desc: 'AI-curated property matches based on your unique preferences.' },
+      { icon: '🗺️', title: 'Interactive Maps', desc: 'Explore neighborhoods with walkability scores and local insights.' },
+      { icon: '📸', title: 'Virtual Tours', desc: 'Immersive 3D property walkthroughs from anywhere in the world.' },
+      { icon: '💰', title: 'Market Analysis', desc: 'Real-time property valuations and investment potential scoring.' },
+      { icon: '📋', title: 'Document Hub', desc: 'Secure digital document management for smooth transactions.' },
+      { icon: '🤝', title: 'Expert Agents', desc: 'Connect with verified, top-rated local real estate professionals.' }
+    ],
+    Portfolio: [
+      { icon: '⚡', title: 'Blazing Performance', desc: 'Lighthouse score of 98+. Lightning-fast load times that impress.' },
+      { icon: '🎨', title: 'Stunning Design', desc: 'Award-winning UI/UX design with pixel-perfect attention to detail.' },
+      { icon: '🤖', title: 'AI-Enhanced', desc: 'Leveraging the latest AI tools to deliver smarter, faster solutions.' },
+      { icon: '📱', title: 'Fully Responsive', desc: 'Flawlessly adapts to every screen size and device type.' },
+      { icon: '♿', title: 'WCAG Accessible', desc: 'Built to accessibility standards so everyone can use what I create.' },
+      { icon: '🔒', title: 'Security First', desc: 'Secure by default with best practices baked into every project.' }
+    ],
+    Finance: [
+      { icon: '📊', title: 'Portfolio Analytics', desc: 'Real-time portfolio performance tracking with risk analysis.' },
+      { icon: '🔒', title: 'Bank-Grade Security', desc: 'Military-grade encryption protecting every transaction.' },
+      { icon: '🤖', title: 'AI Predictions', desc: 'Machine learning models for smarter investment decisions.' },
+      { icon: '💱', title: 'Multi-Currency', desc: 'Seamlessly manage assets across 150+ currencies and markets.' },
+      { icon: '📈', title: 'Smart Alerts', desc: 'Real-time notifications for market movements and opportunities.' },
+      { icon: '🌍', title: 'Global Markets', desc: 'Access to stocks, crypto, forex, and commodities worldwide.' }
+    ],
+    Education: [
+      { icon: '📚', title: 'Interactive Courses', desc: 'Engaging video lessons with quizzes, projects, and live sessions.' },
+      { icon: '🤖', title: 'AI Tutor', desc: 'Personal AI tutor that adapts to your learning style and pace.' },
+      { icon: '🏆', title: 'Certifications', desc: 'Industry-recognized certificates to advance your career.' },
+      { icon: '👥', title: 'Live Mentorship', desc: 'Weekly live sessions with industry experts and practitioners.' },
+      { icon: '📊', title: 'Progress Tracking', desc: 'Detailed learning analytics to keep you on track.' },
+      { icon: '🌍', title: 'Global Community', desc: 'Connect with learners from 150+ countries worldwide.' }
+    ],
+    Healthcare: [
+      { icon: '🏥', title: 'Telemedicine', desc: 'HD video consultations with certified healthcare professionals.' },
+      { icon: '💊', title: 'Medication Tracking', desc: 'Smart reminders and interaction checking for all your medications.' },
+      { icon: '📊', title: 'Health Analytics', desc: 'Comprehensive health metrics dashboard and trend analysis.' },
+      { icon: '🔒', title: 'HIPAA Compliant', desc: 'Full compliance with healthcare privacy regulations.' },
+      { icon: '🤖', title: 'AI Diagnostics', desc: 'AI-assisted symptom analysis and health recommendations.' },
+      { icon: '🤝', title: 'Care Coordination', desc: 'Seamless communication between patients and care teams.' }
+    ],
+    Creative: [
+      { icon: '🎨', title: 'Creative Studio', desc: 'Professional-grade design tools with an intuitive interface.' },
+      { icon: '✨', title: 'AI Generation', desc: 'Generate stunning visuals and content with AI assistance.' },
+      { icon: '🔄', title: 'Version Control', desc: 'Never lose creative work with automatic save and version history.' },
+      { icon: '🤝', title: 'Collaboration', desc: 'Real-time co-creation with team members anywhere.' },
+      { icon: '📤', title: 'Multi-Format Export', desc: 'Export to any format your clients and platforms require.' },
+      { icon: '🌈', title: 'Asset Library', desc: 'Access millions of stock photos, icons, and design elements.' }
+    ]
+  },
+  testimonials: [
+    { name: 'Sarah Chen', role: 'CEO at TechVentures', text: 'This platform transformed how we build and deploy products. We went from 6-month release cycles to weekly deployments.', rating: 5, avatar: 'SC' },
+    { name: 'Marcus Rodriguez', role: 'Founder at LaunchPad', text: 'The best investment we made in 2024. Our conversion rates increased by 340% within the first month of using this tool.', rating: 5, avatar: 'MR' },
+    { name: 'Emma Thompson', role: 'CTO at ScaleUp', text: 'Finally a platform that understands what modern startups need. Fast, reliable, and the support team is phenomenal.', rating: 5, avatar: 'ET' },
+    { name: 'David Park', role: 'Head of Product at Nexus', text: 'Our team productivity doubled. The automation features alone saved us 20 hours per week across the entire company.', rating: 5, avatar: 'DP' },
+    { name: 'Aisha Patel', role: 'CMO at Growthly', text: 'Incredible ROI. Within 90 days our revenue grew 3x and customer satisfaction scores hit an all-time high.', rating: 5, avatar: 'AP' }
+  ],
+  faq: [
+    { q: 'How quickly can I get started?', a: 'You can be up and running in under 5 minutes. No credit card required for the free trial.' },
+    { q: 'Do I need technical expertise?', a: 'Not at all! Our no-code interface makes it accessible for everyone, while our API satisfies even the most technical users.' },
+    { q: 'What integrations are available?', a: 'We support 500+ native integrations including Stripe, Slack, Salesforce, HubSpot, and all major platforms.' },
+    { q: 'Is my data secure?', a: 'Absolutely. We use bank-level AES-256 encryption, are SOC2 Type II certified, and GDPR compliant.' },
+    { q: 'What happens after my trial?', a: 'After your 14-day trial, choose the plan that fits your needs. Cancel anytime — no questions asked.' },
+    { q: 'Do you offer custom enterprise plans?', a: 'Yes! Our enterprise plans include custom pricing, dedicated support, SLA guarantees, and on-premise deployment options.' }
+  ]
+};
+
+const PALETTES = {
+  SaaS: [{ p:'#6c63ff',s:'#38bdf8',a:'#22d3a5',bg:'#0a0a0f' }, { p:'#8b5cf6',s:'#3b82f6',a:'#10b981',bg:'#030712' }],
+  Startup: [{ p:'#f97316',s:'#fb923c',a:'#facc15',bg:'#0f0f0f' }, { p:'#ef4444',s:'#f97316',a:'#eab308',bg:'#0a0a0a' }],
+  Corporate: [{ p:'#1e40af',s:'#1d4ed8',a:'#0284c7',bg:'#f8fafc' }, { p:'#1e3a5f',s:'#2563eb',a:'#0ea5e9',bg:'#f1f5f9' }],
+  Luxury: [{ p:'#b8960c',s:'#d4af37',a:'#f0c040',bg:'#0a0800' }, { p:'#92400e',s:'#b45309',a:'#d97706',bg:'#050300' }],
+  Creative: [{ p:'#db2777',s:'#9333ea',a:'#2dd4bf',bg:'#0f0a15' }, { p:'#ec4899',s:'#8b5cf6',a:'#06b6d4',bg:'#0d0a18' }],
+  Tech: [{ p:'#00ff88',s:'#00ccff',a:'#ff0088',bg:'#000a0a' }, { p:'#39ff14',s:'#00f5ff',a:'#ff6600',bg:'#000000' }],
+  Minimal: [{ p:'#18181b',s:'#3f3f46',a:'#71717a',bg:'#fafafa' }, { p:'#111827',s:'#374151',a:'#6b7280',bg:'#f9fafb' }],
+  Agency: [{ p:'#dc2626',s:'#b91c1c',a:'#fbbf24',bg:'#0a0000' }, { p:'#7c3aed',s:'#6d28d9',a:'#f59e0b',bg:'#050010' }]
+};
+
+const STYLE_THEMES = {
+  SaaS: { bg:'#0a0a0f', card:'#111118', text:'#f0f0f8', text2:'#a0a0c0', border:'rgba(255,255,255,0.08)', navBg:'rgba(10,10,15,0.9)', heroBg:'linear-gradient(135deg, #0a0a0f 0%, #1a1a26 100%)', btnStyle:'border-radius:10px;font-weight:700;letter-spacing:0.5px' },
+  Startup: { bg:'#0f0a00', card:'#1a1000', text:'#fff8e0', text2:'#c0a060', border:'rgba(255,200,0,0.1)', navBg:'rgba(15,10,0,0.9)', heroBg:'linear-gradient(135deg, #0f0a00 0%, #1f1400 100%)', btnStyle:'border-radius:6px;font-weight:900;letter-spacing:1px;text-transform:uppercase' },
+  Corporate: { bg:'#f8fafc', card:'#ffffff', text:'#1e293b', text2:'#64748b', border:'rgba(0,0,0,0.08)', navBg:'rgba(255,255,255,0.95)', heroBg:'linear-gradient(135deg, #e0e7ff 0%, #f0f9ff 100%)', btnStyle:'border-radius:4px;font-weight:600;letter-spacing:0px' },
+  Luxury: { bg:'#0a0800', card:'#110f00', text:'#fef3c7', text2:'#d4af37', border:'rgba(212,175,55,0.15)', navBg:'rgba(10,8,0,0.95)', heroBg:'linear-gradient(135deg, #0a0800 0%, #1a1400 100%)', btnStyle:'border-radius:2px;font-weight:700;letter-spacing:2px;text-transform:uppercase' },
+  Creative: { bg:'#0f0a18', card:'#1a1026', text:'#f0e0ff', text2:'#c080e0', border:'rgba(180,60,255,0.12)', navBg:'rgba(15,10,24,0.9)', heroBg:'linear-gradient(135deg, #0f0a18 0%, #1a0030 50%, #000a20 100%)', btnStyle:'border-radius:30px;font-weight:700;letter-spacing:0.5px' },
+  Tech: { bg:'#000a0a', card:'#001515', text:'#c0fff0', text2:'#00cc88', border:'rgba(0,255,136,0.1)', navBg:'rgba(0,10,10,0.95)', heroBg:'linear-gradient(135deg, #000a0a 0%, #001a15 100%)', btnStyle:'border-radius:0;font-weight:700;letter-spacing:1px;font-family:monospace' },
+  Minimal: { bg:'#fafafa', card:'#ffffff', text:'#18181b', text2:'#71717a', border:'rgba(0,0,0,0.06)', navBg:'rgba(250,250,250,0.95)', heroBg:'linear-gradient(135deg, #fafafa 0%, #f4f4f5 100%)', btnStyle:'border-radius:8px;font-weight:600;letter-spacing:0px' },
+  Agency: { bg:'#050010', card:'#0a0020', text:'#f0e8ff', text2:'#9060c0', border:'rgba(120,0,255,0.1)', navBg:'rgba(5,0,16,0.95)', heroBg:'linear-gradient(135deg, #050010 0%, #100025 50%, #0a0000 100%)', btnStyle:'border-radius:0;font-weight:900;letter-spacing:1px;text-transform:uppercase' }
+};
+
+const TEMPLATES = [
+  { id:'saas', name:'SaaS Startup', desc:'Modern SaaS product launch', emoji:'🚀', style:'SaaS', color:'#6c63ff', industry:'SaaS', biz:'CloudFlow', product:'Powerful SaaS platform for modern teams', audience:'Startup founders and tech teams', tone:'Professional' },
+  { id:'agency', name:'Creative Agency', desc:'Bold agency portfolio', emoji:'🎯', style:'Agency', color:'#7c3aed', industry:'Agency', biz:'PixelCraft Studio', product:'Full-service creative and digital agency', audience:'Businesses seeking creative solutions', tone:'Bold' },
+  { id:'restaurant', name:'Restaurant', desc:'Elegant food & dining', emoji:'🍽️', style:'Luxury', color:'#b8960c', industry:'Restaurant', biz:'Maison Lumière', product:'Fine dining French restaurant', audience:'Food enthusiasts and couples', tone:'Luxury' },
+  { id:'fitness', name:'Fitness App', desc:'Energetic fitness platform', emoji:'💪', style:'Startup', color:'#f97316', industry:'Fitness', biz:'FitPeak Pro', product:'AI personal fitness and nutrition platform', audience:'Health-conscious millennials', tone:'Friendly' },
+  { id:'realestate', name:'Real Estate', desc:'Professional property firm', emoji:'🏠', style:'Corporate', color:'#1e40af', industry:'Real Estate', biz:'Prestige Properties', product:'Premier real estate advisory services', audience:'Property buyers and investors', tone:'Professional' },
+  { id:'portfolio', name:'Portfolio', desc:'Creative developer showcase', emoji:'⚡', style:'Tech', color:'#00ff88', industry:'Portfolio', biz:'Alex.dev', product:'Frontend developer and UI/UX designer', audience:'Recruiters and potential clients', tone:'Technical' },
+  { id:'ecommerce', name:'Ecommerce', desc:'Modern online store', emoji:'🛒', style:'Minimal', color:'#18181b', industry:'Ecommerce', biz:'Craftware Shop', product:'Handcrafted premium lifestyle products', audience:'Design-conscious consumers', tone:'Minimal' }
+];
+
+const COMPONENTS = [
+  { name:'Hero Button', desc:'CTA button with gradient', preview:'<button style="padding:10px 20px;background:linear-gradient(135deg,#6c63ff,#38bdf8);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer">Get Started</button>' },
+  { name:'Pricing Card', desc:'Subscription plan card', preview:'<div style="border:1px solid #333;border-radius:8px;padding:8px;font-size:10px;text-align:center"><div style="color:#6c63ff;font-weight:700">PRO</div><div style="font-size:16px;font-weight:900">$49/mo</div></div>' },
+  { name:'Feature Badge', desc:'Icon + text feature item', preview:'<div style="display:flex;align-items:center;gap:6px;font-size:11px"><span>⚡</span><span style="font-weight:600">Lightning Fast</span></div>' },
+  { name:'Testimonial', desc:'Customer review card', preview:'<div style="border:1px solid #333;border-radius:8px;padding:8px;font-size:9px"><div style="color:#facc15">★★★★★</div><div>Great product!</div></div>' },
+  { name:'Stat Counter', desc:'Animated metric display', preview:'<div style="text-align:center"><div style="font-size:1.4rem;font-weight:900;color:#6c63ff">99%</div><div style="font-size:9px">Uptime SLA</div></div>' },
+  { name:'CTA Section', desc:'Full-width call to action', preview:'<div style="background:linear-gradient(135deg,#6c63ff,#38bdf8);padding:10px;border-radius:8px;text-align:center;font-size:10px;color:#fff;font-weight:700">Start Free Trial →</div>' },
+  { name:'Nav Bar', desc:'Sticky navigation header', preview:'<div style="background:rgba(0,0,0,0.8);padding:6px 10px;border-radius:6px;display:flex;align-items:center;gap:8px;font-size:9px;color:#fff"><span style="color:#6c63ff;font-weight:700">✦ Brand</span><span>Home</span><span>About</span></div>' },
+  { name:'FAQ Item', desc:'Accordion FAQ element', preview:'<div style="border:1px solid #333;border-radius:6px;padding:6px 8px;font-size:9px"><div style="font-weight:700">How to get started?</div><div style="color:#888;margin-top:2px">Simply click signup...</div></div>' },
+  { name:'Footer Block', desc:'Professional footer', preview:'<div style="background:#111;border-radius:6px;padding:8px;font-size:8px;color:#666;text-align:center">© 2024 Company. All rights reserved.</div>' },
+  { name:'Avatar Group', desc:'Social proof avatars', preview:'<div style="display:flex"><div style="width:20px;height:20px;border-radius:50%;background:#6c63ff;border:2px solid #000;font-size:8px;display:flex;align-items:center;justify-content:center;color:#fff;margin-left:-4px">A</div><div style="width:20px;height:20px;border-radius:50%;background:#38bdf8;border:2px solid #000;font-size:8px;display:flex;align-items:center;justify-content:center;color:#fff;margin-left:-8px">B</div><div style="width:20px;height:20px;border-radius:50%;background:#22d3a5;border:2px solid #000;font-size:8px;display:flex;align-items:center;justify-content:center;color:#fff;margin-left:-8px">C</div><span style="font-size:8px;color:#888;margin-left:6px">+2.5k</span></div>' },
+  { name:'Progress Bar', desc:'Skill/loading indicator', preview:'<div><div style="height:4px;background:#222;border-radius:10px;overflow:hidden"><div style="height:100%;width:78%;background:linear-gradient(90deg,#6c63ff,#38bdf8);border-radius:10px"></div></div></div>' },
+  { name:'Glass Card', desc:'Glassmorphism card', preview:'<div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:8px;backdrop-filter:blur(10px);font-size:9px">Glass Effect Card</div>' }
+];
+
+/* ============================================================
+   THEME TOGGLE
+   ============================================================ */
+function toggleTheme() {
+  state.isDark = !state.isDark;
+  document.documentElement.setAttribute('data-theme', state.isDark ? 'dark' : 'light');
+  document.getElementById('themeBtn').textContent = state.isDark ? '🌙' : '☀️';
+  showToast(state.isDark ? 'Dark mode enabled' : 'Light mode enabled', '🌙');
+}
+
+/* ============================================================
+   SIDEBAR TOGGLE
+   ============================================================ */
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  if (window.innerWidth <= 900) {
+    sb.classList.toggle('mobile-open');
+  } else {
+    sb.classList.toggle('collapsed');
+  }
+}
+
+/* ============================================================
+   MAIN TAB / VIEW SWITCHING
+   ============================================================ */
+function switchMainTab(tab) {
+  // Also update the content tabs
+  switchView(tab, null);
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  const navTabs = document.querySelectorAll('.nav-tab');
+  navTabs.forEach(t => { if(t.textContent.toLowerCase().includes(tab.substring(0,4))) t.classList.add('active'); });
+}
+
+function switchView(view, clickedTab) {
+  // Hide all views
+  document.querySelectorAll('.tab-content').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.content-tab').forEach(t => t.classList.remove('active'));
+
+  // Show selected
+  const viewEl = document.getElementById('view-' + view);
+  if(viewEl) viewEl.classList.add('active');
+  const tabEl = document.getElementById('tab-' + view);
+  if(tabEl) tabEl.classList.add('active');
+
+  // Special actions for portfolio
+  if(view === 'portfolio' && state.previewHTML) {
+    syncMockups();
+  }
+  if(view === 'preview' && state.previewHTML) {
+    document.getElementById('previewFrame2').srcdoc = state.previewHTML;
+  }
+}
+
+function setMobileNav(el) {
+  document.querySelectorAll('.mobile-nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+/* ============================================================
+   DEVICE PREVIEW
+   ============================================================ */
+function setDevice(mode, btn) {
+  document.querySelectorAll('.preview-device-btns .device-btn').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const container = document.getElementById('previewContainer');
+  container.className = 'preview-frame-container ' + (mode !== 'desktop' ? mode : '');
+  state.currentDevice = mode;
+}
+
+function setDevice2(mode, btn) {
+  const btns = btn?.closest('.preview-device-btns')?.querySelectorAll('.device-btn');
+  if(btns) btns.forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const container = document.getElementById('fullPreviewContainer');
+  const widths = { desktop: '100%', tablet: '768px', mobile: '390px' };
+  container.style.maxWidth = widths[mode] || '100%';
+}
+
+/* ============================================================
+   SCROLL PROGRESS
+   ============================================================ */
+window.addEventListener('scroll', () => {
+  const h = document.body.scrollHeight - window.innerHeight;
+  const pct = h > 0 ? (window.scrollY / h) * 100 : 0;
+  document.getElementById('scrollProgress').style.width = pct + '%';
+});
+
+/* ============================================================
+   PREVIEW SCROLL NAVIGATION
+   ============================================================ */
+function scrollPreviewTo(section) {
+  const frame = document.getElementById('previewFrame');
+  if(!frame || !frame.contentDocument) return;
+  const el = frame.contentDocument.getElementById('section-' + section);
+  if(el) el.scrollIntoView({ behavior: 'smooth' });
+  else showToast('Generate a page first', '⚠️');
+}
+function scrollPreviewTop() {
+  const frame = document.getElementById('previewFrame');
+  if(frame && frame.contentWindow) frame.contentWindow.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function scrollPreviewBottom() {
+  const frame = document.getElementById('previewFrame');
+  if(frame && frame.contentWindow) frame.contentWindow.scrollTo({ top: 99999, behavior: 'smooth' });
+}
+
+/* ============================================================
+   STYLE SELECTION
+   ============================================================ */
+function selectStyle(style, el) {
+  document.querySelectorAll('.style-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  state.currentStyle = style;
+  const palette = PALETTES[style]?.[0];
+  if(palette) {
+    state.currentPalette = palette;
+    updatePaletteDisplay(palette);
+  }
+  if(state.generatedContent) regeneratePreview();
+  showToast('Style changed to ' + style, '🎨');
+}
+
+/* ============================================================
+   PALETTE GENERATION
+   ============================================================ */
+function generatePalette() {
+  const palettes = PALETTES[state.currentStyle] || PALETTES.SaaS;
+  const idx = Math.floor(Math.random() * palettes.length);
+  const palette = palettes[idx];
+  state.currentPalette = palette;
+  updatePaletteDisplay(palette);
+  if(state.generatedContent) regeneratePreview();
+  showToast('New color palette generated!', '🎨');
+}
+
+function updatePaletteDisplay(palette) {
+  const swatches = document.querySelectorAll('#paletteDisplay .palette-swatch');
+  const colors = [palette.p, palette.s, palette.a, palette.bg];
+  const labels = ['Primary', 'Secondary', 'Accent', 'BG'];
+  swatches.forEach((sw, i) => {
+    sw.style.background = colors[i];
+    sw.onclick = () => copyColor(colors[i]);
+    sw.querySelector('.swatch-label').textContent = labels[i];
+  });
+}
+
+function copyColor(color) {
+  navigator.clipboard.writeText(color).then(() => showToast('Color copied: ' + color, '🎨'));
+}
+
+/* ============================================================
+   FONT SELECTION
+   ============================================================ */
+function selectFonts(el) {
+  document.querySelectorAll('.font-combo-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  const fonts = JSON.parse(el.dataset.fonts);
+  state.currentFonts = fonts;
+  if(state.generatedContent) regeneratePreview();
+  showToast('Font pairing updated', '✏️');
+}
+
+/* ============================================================
+   SECTION TOGGLING
+   ============================================================ */
+function toggleSection(section, el) {
+  el.classList.toggle('active');
+  const checkbox = el.querySelector('input[type=checkbox]');
+  if(checkbox) checkbox.checked = el.classList.contains('active');
+  state.sections[section] = el.classList.contains('active');
+  if(state.generatedContent) regeneratePreview();
+}
+
+/* ============================================================
+   RANDOM GENERATORS
+   ============================================================ */
+function randomBusinessIdea() {
+  const ideas = [
+    ['NeuroPulse AI', 'SaaS', 'AI-powered mental wellness and productivity coaching platform', 'Entrepreneurs and professionals', 'Professional'],
+    ['EcoCart', 'Ecommerce', 'Sustainable products marketplace with carbon-neutral delivery', 'Eco-conscious millennial shoppers', 'Friendly'],
+    ['StackForge', 'SaaS', 'Developer infrastructure platform for instant full-stack deployments', 'Backend developers and DevOps teams', 'Technical'],
+    ['LuxNest', 'Real Estate', 'Premium luxury property acquisition and management service', 'High-net-worth individuals', 'Luxury'],
+    ['FitMind Pro', 'Fitness', 'Combined mental and physical fitness coaching with AI personalization', 'Busy professionals 30-50', 'Friendly'],
+    ['BrandLab Studio', 'Agency', 'End-to-end brand identity and digital marketing agency', 'Growing startups and SMBs', 'Bold'],
+    ['CryptoVault', 'Finance', 'Institutional-grade crypto asset management and analytics', 'Crypto-native investors', 'Technical'],
+    ['NomadDesk', 'Startup', 'Global co-working membership for digital nomads', 'Remote workers and freelancers', 'Playful']
+  ];
+  const idea = ideas[Math.floor(Math.random() * ideas.length)];
+  document.getElementById('businessName').value = idea[0];
+  document.getElementById('industry').value = idea[1];
+  document.getElementById('productDesc').value = idea[2];
+  document.getElementById('targetAudience').value = idea[3];
+  document.getElementById('tone').value = idea[4];
+  showToast('Random business idea loaded!', '💡');
+}
+
+function randomHeadline() {
+  const headlines = [
+    ...CONTENT_DB.headlines.SaaS,
+    ...CONTENT_DB.headlines.Startup,
+    ...CONTENT_DB.headlines.Creative,
+    ...CONTENT_DB.headlines.Tech
+  ];
+  const h = headlines[Math.floor(Math.random() * headlines.length)];
+  showToast('Headline: ' + h, '✍️', 4000);
+}
+
+function randomStyle() {
+  const styles = Object.keys(PALETTES);
+  const style = styles[Math.floor(Math.random() * styles.length)];
+  const card = document.querySelector(`[data-style="${style}"]`);
+  if(card) selectStyle(style, card);
+}
+
+/* ============================================================
+   MAIN CONTENT GENERATION ENGINE
+   ============================================================ */
+function generateContent() {
+  const businessName = document.getElementById('businessName').value.trim() || 'YourBrand';
+  const industry = document.getElementById('industry').value;
+  const productDesc = document.getElementById('productDesc').value.trim() || 'An innovative product that changes everything.';
+  const targetAudience = document.getElementById('targetAudience').value.trim() || 'Everyone';
+  const tone = document.getElementById('tone').value;
+
+  // Show loading overlay
+  showGeneratingOverlay();
+
+  // Simulate AI generation steps
+  const steps = [
+    'Analyzing business profile...',
+    'Generating hero content...',
+    'Building feature matrix...',
+    'Creating testimonials...',
+    'Composing FAQ section...',
+    'Designing color system...',
+    'Optimizing typography...',
+    'Rendering preview...',
+    'Finalizing layout...'
+  ];
+  let step = 0;
+  const progressInterval = setInterval(() => {
+    const pct = Math.min(((step+1) / steps.length) * 100, 95);
+    document.getElementById('genProgressBar').style.width = pct + '%';
+    document.getElementById('genSteps').textContent = steps[step] || '';
+    step++;
+    if(step >= steps.length) clearInterval(progressInterval);
+  }, 250);
+
+  setTimeout(() => {
+    clearInterval(progressInterval);
+    document.getElementById('genProgressBar').style.width = '100%';
+
+    // Build content object
+    const styleHeadlines = CONTENT_DB.headlines[state.currentStyle] || CONTENT_DB.headlines.SaaS;
+    const headline = pickRandom(styleHeadlines)
+      .replace('{industry}', industry)
+      .replace('{name}', businessName);
+    const subheadline = (CONTENT_DB.subheadlines[state.currentStyle] || CONTENT_DB.subheadlines.SaaS)
+      .replace('{name}', businessName);
+    const ctas = CONTENT_DB.ctas[state.currentStyle] || CONTENT_DB.ctas.SaaS;
+    // Prefer industry-specific features, fall back to style-based, then SaaS
+    const features = CONTENT_DB.features[industry] || CONTENT_DB.features[state.currentStyle] || CONTENT_DB.features.SaaS;
+    const testimonials = shuffleArr([...CONTENT_DB.testimonials]).slice(0, 3);
+    const faqs = CONTENT_DB.faq;
+
+    const content = {
+      businessName, industry, productDesc, targetAudience, tone,
+      headline, subheadline,
+      cta: ctas[0], ctaSecondary: ctas[1] || 'Learn More',
+      features: features.slice(0, 6),
+      benefits: [
+        { icon:'📈', title:'10x Productivity', desc:'Accomplish more in less time with smart automation and AI assistance.' },
+        { icon:'💰', title:'Reduce Costs', desc:'Cut operational costs by up to 60% with our efficient platform.' },
+        { icon:'🎯', title:'Hit Your Goals', desc:'Data-driven insights keep you on track to exceed every target.' },
+        { icon:'🤝', title:'Seamless Collaboration', desc:'Unite your entire team on one platform built for modern work.' }
+      ],
+      pricing: [
+        { name:'Starter', price:'Free', period:'forever', features:['5 Projects', '1 User', 'Basic Analytics', 'Email Support'], highlight:false },
+        { name:'Pro', price:'$49', period:'per month', features:['Unlimited Projects', '10 Users', 'Advanced Analytics', 'Priority Support', 'API Access', 'Custom Domains'], highlight:true },
+        { name:'Enterprise', price:'Custom', period:'contact us', features:['Unlimited Everything', 'Unlimited Users', 'Dedicated Support', 'SLA Guarantee', 'On-Premise', 'Custom Integrations'], highlight:false }
+      ],
+      testimonials, faqs,
+      stats: [
+        { value:'99.9%', label:'Uptime SLA' },
+        { value:'500+', label:'Integrations' },
+        { value:'10M+', label:'Users Worldwide' },
+        { value:'4.9★', label:'Average Rating' }
+      ],
+      style: state.currentStyle,
+      palette: state.currentPalette,
+      fonts: state.currentFonts,
+      generatedAt: new Date().toISOString()
+    };
+
+    state.generatedContent = content;
+    const html = buildPreviewHTML(content);
+    state.previewHTML = html;
+
+    // Update preview
+    const frame = document.getElementById('previewFrame');
+    const placeholder = document.getElementById('previewPlaceholder');
+    frame.srcdoc = html;
+    frame.classList.remove('hidden');
+    placeholder.style.display = 'none';
+
+    // Hide overlay
+    setTimeout(() => {
+      hideGeneratingOverlay();
+      // Update analytics
+      const scores = generateScores(content);
+      updateAnalytics(scores);
+      updateAdvisorTips(content, scores);
+      updateThemeRecommendation(content);
+      // Save to history
+      saveToHistory(content);
+      // Sync mockups
+      syncMockups();
+      showToast('Landing page generated successfully!', '✅');
+    }, 400);
+
+  }, 2600);
+}
+
+function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffleArr(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+/* ============================================================
+   AUTO GENERATE (ONE-CLICK)
+   ============================================================ */
+function autoGenerate() {
+  randomBusinessIdea();
+  setTimeout(() => {
+    randomStyle();
+    generatePalette();
+    setTimeout(() => generateContent(), 300);
+  }, 200);
+  addRipple(document.getElementById('autoGenBtn'));
+}
+
+/* ============================================================
+   GENERATE PREVIEW HTML
+   ============================================================ */
+function buildPreviewHTML(c) {
+  const theme = STYLE_THEMES[c.style] || STYLE_THEMES.SaaS;
+  const p = c.palette;
+  const isLight = ['Corporate','Minimal'].includes(c.style);
+  const textContrast = isLight ? '#111' : '#fff';
+  const cardBg = isLight ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.04)';
+  const headingFont = c.fonts[0] || 'Inter';
+  const bodyFont = c.fonts[1] || 'Inter';
+
+  const heroSection = state.sections.hero ? `
+    <section id="section-hero" style="background:${theme.heroBg};padding:100px 40px 80px;text-align:center;position:relative;overflow:hidden">
+      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%, ${p.p}22 0%, transparent 70%);pointer-events:none"></div>
+      <div style="position:absolute;width:300px;height:300px;border-radius:50%;background:${p.p};filter:blur(100px);opacity:0.1;top:-100px;left:-50px"></div>
+      <div style="position:absolute;width:200px;height:200px;border-radius:50%;background:${p.s};filter:blur(80px);opacity:0.1;top:50px;right:-30px"></div>
+      <div style="position:relative;max-width:800px;margin:0 auto">
+        <div style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:20px;border:1px solid ${p.p}40;background:${p.p}15;color:${p.p};font-size:12px;font-weight:700;margin-bottom:24px;letter-spacing:1px">✦ NEW — Powered by AI</div>
+        <h1 style="font-family:'${headingFont}',sans-serif;font-size:clamp(2rem,5vw,3.5rem);font-weight:900;line-height:1.1;color:${textContrast};margin-bottom:20px;letter-spacing:-1px">${c.headline}</h1>
+        <p style="font-family:'${bodyFont}',sans-serif;font-size:1.1rem;color:${theme.text2};max-width:600px;margin:0 auto 36px;line-height:1.8">${c.subheadline}</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <a href="#" style="display:inline-flex;align-items:center;gap:8px;padding:14px 28px;background:linear-gradient(135deg,${p.p},${p.s});color:#fff;text-decoration:none;font-weight:700;font-size:0.95rem;${theme.btnStyle};box-shadow:0 8px 30px ${p.p}50;transition:all 0.3s" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">${c.cta} →</a>
+          <a href="#" style="display:inline-flex;align-items:center;gap:8px;padding:14px 28px;background:transparent;color:${textContrast};text-decoration:none;font-weight:600;font-size:0.95rem;border:1px solid ${theme.border};${theme.btnStyle};transition:all 0.3s">${c.ctaSecondary}</a>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:28px">
+          <div style="display:flex">${['M','F','A','R','J'].map(l=>`<div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,${p.p},${p.s});border:2px solid ${theme.bg};display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:700;margin-left:-8px">${l}</div>`).join('')}</div>
+          <span style="font-size:13px;color:${theme.text2};margin-left:4px">Trusted by <strong style="color:${p.p}">50,000+</strong> companies worldwide</span>
+        </div>
+      </div>
+    </section>
+    <section style="background:${theme.bg};padding:20px 40px;border-top:1px solid ${theme.border};border-bottom:1px solid ${theme.border}">
+      <div style="max-width:900px;margin:0 auto;display:flex;gap:40px;justify-content:center;flex-wrap:wrap">
+        ${c.stats.map(s=>`<div style="text-align:center"><div style="font-family:'${headingFont}',sans-serif;font-size:1.8rem;font-weight:900;color:${p.p}">${s.value}</div><div style="font-size:12px;color:${theme.text2}">${s.label}</div></div>`).join('')}
+      </div>
+    </section>` : '';
+
+  const featuresSection = state.sections.features ? `
+    <section id="section-features" style="background:${theme.bg};padding:80px 40px">
+      <div style="max-width:1000px;margin:0 auto">
+        <div style="text-align:center;margin-bottom:56px">
+          <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;border:1px solid ${p.p}40;background:${p.p}15;color:${p.p};font-size:11px;font-weight:700;margin-bottom:16px">⚡ FEATURES</div>
+          <h2 style="font-family:'${headingFont}',sans-serif;font-size:2.2rem;font-weight:900;color:${textContrast};margin-bottom:14px;letter-spacing:-0.5px">Everything you need to <span style="background:linear-gradient(135deg,${p.p},${p.s});-webkit-background-clip:text;-webkit-text-fill-color:transparent">succeed</span></h2>
+          <p style="font-size:1rem;color:${theme.text2};max-width:500px;margin:0 auto">Powerful tools designed to accelerate your growth and streamline your workflow.</p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
+          ${c.features.map(f=>`
+          <div style="padding:24px;border-radius:16px;border:1px solid ${theme.border};background:${cardBg};backdrop-filter:blur(10px);transition:all 0.3s;cursor:default" onmouseover="this.style.borderColor='${p.p}60';this.style.transform='translateY(-4px)';this.style.boxShadow='0 12px 40px ${p.p}20'" onmouseout="this.style.borderColor='${theme.border}';this.style.transform='translateY(0)';this.style.boxShadow='none'">
+            <div style="width:44px;height:44px;border-radius:12px;background:${p.p}20;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:14px">${f.icon}</div>
+            <h3 style="font-family:'${headingFont}',sans-serif;font-size:1rem;font-weight:800;color:${textContrast};margin-bottom:8px">${f.title}</h3>
+            <p style="font-size:0.85rem;color:${theme.text2};line-height:1.6">${f.desc}</p>
+          </div>`).join('')}
+        </div>
+      </div>
+    </section>` : '';
+
+  const benefitsSection = state.sections.benefits ? `
+    <section id="section-benefits" style="background:${isLight ? theme.card : theme.card};padding:80px 40px">
+      <div style="max-width:1000px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center">
+        <div>
+          <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;border:1px solid ${p.a}40;background:${p.a}15;color:${p.a};font-size:11px;font-weight:700;margin-bottom:16px">✅ BENEFITS</div>
+          <h2 style="font-family:'${headingFont}',sans-serif;font-size:2rem;font-weight:900;color:${textContrast};margin-bottom:14px;letter-spacing:-0.5px">Why teams choose <span style="color:${p.p}">${c.businessName}</span></h2>
+          <p style="font-size:1rem;color:${theme.text2};line-height:1.7;margin-bottom:28px">${c.productDesc}</p>
+          <a href="#" style="display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:linear-gradient(135deg,${p.p},${p.s});color:#fff;text-decoration:none;font-weight:700;${theme.btnStyle}">Start Free Trial →</a>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          ${c.benefits.map(b=>`
+          <div style="display:flex;align-items:flex-start;gap:16px;padding:20px;border-radius:14px;border:1px solid ${theme.border};background:${cardBg}">
+            <div style="width:42px;height:42px;border-radius:12px;background:${p.p}20;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0">${b.icon}</div>
+            <div>
+              <div style="font-family:'${headingFont}',sans-serif;font-size:0.95rem;font-weight:800;color:${textContrast};margin-bottom:4px">${b.title}</div>
+              <div style="font-size:0.82rem;color:${theme.text2};line-height:1.6">${b.desc}</div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </section>` : '';
+
+  const pricingSection = state.sections.pricing ? `
+    <section id="section-pricing" style="background:${theme.bg};padding:80px 40px">
+      <div style="max-width:1000px;margin:0 auto">
+        <div style="text-align:center;margin-bottom:56px">
+          <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;border:1px solid ${p.p}40;background:${p.p}15;color:${p.p};font-size:11px;font-weight:700;margin-bottom:16px">💰 PRICING</div>
+          <h2 style="font-family:'${headingFont}',sans-serif;font-size:2.2rem;font-weight:900;color:${textContrast};margin-bottom:14px;letter-spacing:-0.5px">Simple, transparent pricing</h2>
+          <p style="font-size:1rem;color:${theme.text2}">No hidden fees. No surprises. Cancel anytime.</p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start">
+          ${c.pricing.map(plan=>`
+          <div style="padding:32px 28px;border-radius:20px;border:${plan.highlight ? `2px solid ${p.p}` : `1px solid ${theme.border}`};background:${plan.highlight ? `linear-gradient(135deg,${p.p}15,${p.s}10)` : cardBg};position:relative;${plan.highlight ? `box-shadow:0 20px 60px ${p.p}25` : ''}">
+            ${plan.highlight ? `<div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,${p.p},${p.s});color:#fff;font-size:10px;font-weight:800;padding:4px 14px;border-radius:20px;letter-spacing:1px">MOST POPULAR</div>` : ''}
+            <div style="font-family:'${headingFont}',sans-serif;font-size:1rem;font-weight:800;color:${textContrast};margin-bottom:8px">${plan.name}</div>
+            <div style="margin-bottom:20px"><span style="font-size:2.5rem;font-weight:900;color:${plan.highlight ? p.p : textContrast}">${plan.price}</span><span style="color:${theme.text2};font-size:0.82rem"> / ${plan.period}</span></div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:28px">
+              ${plan.features.map(f=>`<div style="display:flex;align-items:center;gap:8px;font-size:0.82rem;color:${theme.text2}"><span style="color:${p.a};font-size:14px">✓</span> ${f}</div>`).join('')}
+            </div>
+            <a href="#" style="display:block;text-align:center;padding:12px;border-radius:10px;${plan.highlight ? `background:linear-gradient(135deg,${p.p},${p.s});color:#fff` : `border:1px solid ${theme.border};color:${textContrast}`};text-decoration:none;font-weight:700;font-size:0.88rem;transition:all 0.3s">${plan.highlight ? 'Start Free Trial' : plan.price === 'Custom' ? 'Contact Sales' : 'Get Started'}</a>
+          </div>`).join('')}
+        </div>
+      </div>
+    </section>` : '';
+
+  const testimonialsSection = state.sections.testimonials ? `
+    <section id="section-testimonials" style="background:${isLight ? theme.card : '#0d0d1a'};padding:80px 40px">
+      <div style="max-width:1000px;margin:0 auto">
+        <div style="text-align:center;margin-bottom:56px">
+          <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;border:1px solid ${p.s}40;background:${p.s}15;color:${p.s};font-size:11px;font-weight:700;margin-bottom:16px">💬 TESTIMONIALS</div>
+          <h2 style="font-family:'${headingFont}',sans-serif;font-size:2.2rem;font-weight:900;color:${textContrast};letter-spacing:-0.5px">Loved by thousands of teams</h2>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
+          ${c.testimonials.map(t=>`
+          <div style="padding:24px;border-radius:16px;border:1px solid ${theme.border};background:${cardBg};backdrop-filter:blur(10px)">
+            <div style="color:#facc15;font-size:14px;margin-bottom:14px">★★★★★</div>
+            <p style="font-size:0.88rem;color:${theme.text2};line-height:1.7;margin-bottom:18px;font-style:italic">"${t.text}"</p>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,${p.p},${p.s});display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff">${t.avatar}</div>
+              <div>
+                <div style="font-weight:700;font-size:0.85rem;color:${textContrast}">${t.name}</div>
+                <div style="font-size:0.72rem;color:${theme.text2}">${t.role}</div>
+              </div>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </section>` : '';
+
+  const faqSection = state.sections.faq ? `
+    <section id="section-faq" style="background:${theme.bg};padding:80px 40px">
+      <div style="max-width:700px;margin:0 auto">
+        <div style="text-align:center;margin-bottom:56px">
+          <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;border:1px solid ${p.p}40;background:${p.p}15;color:${p.p};font-size:11px;font-weight:700;margin-bottom:16px">❓ FAQ</div>
+          <h2 style="font-family:'${headingFont}',sans-serif;font-size:2.2rem;font-weight:900;color:${textContrast};letter-spacing:-0.5px">Frequently asked questions</h2>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px" id="faqList">
+          ${c.faqs.map((f,i)=>`
+          <div style="border-radius:14px;border:1px solid ${theme.border};background:${cardBg};overflow:hidden">
+            <div onclick="this.parentElement.querySelector('.faq-ans').style.display=this.parentElement.querySelector('.faq-ans').style.display==='none'?'block':'none';this.querySelector('.faq-arrow').style.transform=this.parentElement.querySelector('.faq-ans').style.display==='block'?'rotate(180deg)':'rotate(0)'" style="padding:18px 20px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;color:${textContrast};font-weight:700;font-size:0.9rem">
+              ${f.q}
+              <span class="faq-arrow" style="font-size:12px;transition:transform 0.3s;color:${p.p}">▼</span>
+            </div>
+            <div class="faq-ans" style="display:none;padding:0 20px 18px;font-size:0.85rem;color:${theme.text2};line-height:1.7">${f.a}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+    </section>` : '';
+
+  const ctaSection = state.sections.cta ? `
+    <section id="section-cta" style="padding:80px 40px;background:${theme.bg}">
+      <div style="max-width:800px;margin:0 auto;padding:64px 40px;border-radius:24px;background:linear-gradient(135deg,${p.p}20,${p.s}15);border:1px solid ${p.p}30;text-align:center;position:relative;overflow:hidden">
+        <div style="position:absolute;width:200px;height:200px;border-radius:50%;background:${p.p};filter:blur(80px);opacity:0.15;top:-60px;left:-40px"></div>
+        <div style="position:absolute;width:150px;height:150px;border-radius:50%;background:${p.s};filter:blur(60px);opacity:0.12;bottom:-40px;right:-30px"></div>
+        <div style="position:relative">
+          <h2 style="font-family:'${headingFont}',sans-serif;font-size:2rem;font-weight:900;color:${textContrast};margin-bottom:14px;letter-spacing:-0.5px">Ready to get started?</h2>
+          <p style="color:${theme.text2};font-size:1rem;margin-bottom:32px;line-height:1.7">Join 50,000+ companies already growing with ${c.businessName}. No credit card required.</p>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+            <a href="#" style="display:inline-flex;align-items:center;gap:8px;padding:14px 32px;background:linear-gradient(135deg,${p.p},${p.s});color:#fff;text-decoration:none;font-weight:700;${theme.btnStyle};box-shadow:0 8px 30px ${p.p}50">${c.cta} →</a>
+            <a href="#" style="display:inline-flex;align-items:center;gap:8px;padding:14px 32px;background:transparent;border:1px solid ${theme.border};color:${textContrast};text-decoration:none;font-weight:600;${theme.btnStyle}">Book a Demo</a>
+          </div>
+          <p style="margin-top:16px;font-size:0.75rem;color:${theme.text2}">✓ Free 14-day trial  ✓ No credit card  ✓ Cancel anytime</p>
+        </div>
+      </div>
+    </section>` : '';
+
+  const footerSection = state.sections.footer ? `
+    <footer id="section-footer" style="background:${theme.bg};border-top:1px solid ${theme.border};padding:60px 40px 30px">
+      <div style="max-width:1000px;margin:0 auto">
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:50px">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+              <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,${p.p},${p.s});display:flex;align-items:center;justify-content:center;font-size:18px">✦</div>
+              <span style="font-family:'${headingFont}',sans-serif;font-weight:800;font-size:1.1rem;color:${textContrast}">${c.businessName}</span>
+            </div>
+            <p style="font-size:0.82rem;color:${theme.text2};line-height:1.7;max-width:280px">${c.productDesc.substring(0,120)}...</p>
+            <div style="display:flex;gap:10px;margin-top:16px">
+              ${['Twitter','LinkedIn','GitHub','YouTube'].map(s=>`<a href="#" style="width:32px;height:32px;border-radius:8px;border:1px solid ${theme.border};display:flex;align-items:center;justify-content:center;font-size:14px;color:${theme.text2};text-decoration:none;transition:all 0.3s" onmouseover="this.style.borderColor='${p.p}'" onmouseout="this.style.borderColor='${theme.border}'">✦</a>`).join('')}
+            </div>
+          </div>
+          ${[
+            { title:'Product', links:['Features','Pricing','Changelog','Roadmap','API Docs'] },
+            { title:'Company', links:['About','Blog','Careers','Press Kit','Contact'] },
+            { title:'Legal', links:['Privacy Policy','Terms of Service','Cookie Policy','GDPR','Security'] }
+          ].map(col=>`
+          <div>
+            <div style="font-family:'${headingFont}',sans-serif;font-size:0.82rem;font-weight:800;color:${textContrast};margin-bottom:14px;letter-spacing:0.5px">${col.title}</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              ${col.links.map(l=>`<a href="#" style="font-size:0.8rem;color:${theme.text2};text-decoration:none;transition:color 0.2s" onmouseover="this.style.color='${p.p}'" onmouseout="this.style.color='${theme.text2}'">${l}</a>`).join('')}
+            </div>
+          </div>`).join('')}
+        </div>
+        <div style="border-top:1px solid ${theme.border};padding-top:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <span style="font-size:0.75rem;color:${theme.text2}">© 2024 ${c.businessName}. All rights reserved. Built with ❤️</span>
+          <div style="display:flex;gap:16px">
+            ${['Privacy','Terms','Cookies'].map(l=>`<a href="#" style="font-size:0.75rem;color:${theme.text2};text-decoration:none" onmouseover="this.style.color='${p.p}'" onmouseout="this.style.color='${theme.text2}'">${l}</a>`).join('')}
+          </div>
+        </div>
+      </div>
+    </footer>` : '';
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${c.businessName} — ${c.headline.substring(0,40)}</title>
+<link href="https://fonts.googleapis.com/css2?family=${headingFont.replace(/ /g,'+')}:wght@400;600;700;800;900&family=${bodyFont.replace(/ /g,'+')}:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body { font-family:'${bodyFont}',sans-serif; background:${theme.bg}; color:${theme.text}; }
+nav { position:sticky; top:0; background:${theme.navBg}; backdrop-filter:blur(20px); border-bottom:1px solid ${theme.border}; padding:0 40px; height:64px; display:flex; align-items:center; justify-content:space-between; z-index:100; }
+.nav-logo { font-family:'${headingFont}',sans-serif; font-weight:800; font-size:1.1rem; color:${textContrast}; display:flex; align-items:center; gap:8px; }
+.nav-links { display:flex; gap:24px; }
+.nav-links a { color:${theme.text2}; text-decoration:none; font-size:0.85rem; font-weight:600; transition:color 0.2s; }
+.nav-links a:hover { color:${p.p}; }
+.nav-cta { padding:8px 20px; background:linear-gradient(135deg,${p.p},${p.s}); color:#fff; border:none; border-radius:8px; font-weight:700; font-size:0.82rem; cursor:pointer; }
+@media(max-width:640px){.nav-links{display:none}.benefits-grid{grid-template-columns:1fr!important}.pricing-grid{grid-template-columns:1fr!important}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo">
+    <div style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,${p.p},${p.s});display:flex;align-items:center;justify-content:center;font-size:16px">✦</div>
+    ${c.businessName}
+  </div>
+  <div class="nav-links">
+    <a href="#section-features">Features</a>
+    <a href="#section-pricing">Pricing</a>
+    <a href="#section-testimonials">Reviews</a>
+    <a href="#section-faq">FAQ</a>
+  </div>
+  <button class="nav-cta">${c.cta}</button>
+</nav>
+${heroSection}
+${featuresSection}
+${benefitsSection}
+${pricingSection}
+${testimonialsSection}
+${faqSection}
+${ctaSection}
+${footerSection}
+</body>
+</html>`;
+}
+
+/* ============================================================
+   REGENERATE PREVIEW (STYLE/SECTION CHANGE)
+   ============================================================ */
+function regeneratePreview() {
+  if(!state.generatedContent) return;
+  state.generatedContent.style = state.currentStyle;
+  state.generatedContent.palette = state.currentPalette;
+  state.generatedContent.fonts = state.currentFonts;
+  const html = buildPreviewHTML(state.generatedContent);
+  state.previewHTML = html;
+  document.getElementById('previewFrame').srcdoc = html;
+  if(document.getElementById('previewFrame2').srcdoc) document.getElementById('previewFrame2').srcdoc = html;
+  syncMockups();
+}
+
+function syncMockups() {
+  if(!state.previewHTML) return;
+  ['mockupDesktop','mockupTablet','mockupMobile'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.srcdoc = state.previewHTML;
+  });
+}
+
+/* ============================================================
+   GENERATING OVERLAY CONTROL
+   ============================================================ */
+function showGeneratingOverlay() {
+  const o = document.getElementById('generatingOverlay');
+  o.classList.add('active');
+  document.getElementById('genProgressBar').style.width = '0%';
+}
+function hideGeneratingOverlay() {
+  document.getElementById('generatingOverlay').classList.remove('active');
+}
+
+/* ============================================================
+   SCORE GENERATION
+   ============================================================ */
+function generateScores(c) {
+  const base = 72 + Math.floor(Math.random() * 20);
+  return {
+    readability: Math.min(100, base + Math.floor(Math.random() * 10)),
+    conversion: Math.min(100, base - 5 + Math.floor(Math.random() * 15)),
+    cta: Math.min(100, base + Math.floor(Math.random() * 12)),
+    content: Math.min(100, base + Math.floor(Math.random() * 8)),
+    ux: Math.min(100, base - 3 + Math.floor(Math.random() * 14)),
+    design: Math.min(100, base + Math.floor(Math.random() * 15)),
+    brand: Math.min(100, base + Math.floor(Math.random() * 10)),
+    access: Math.min(100, base - 8 + Math.floor(Math.random() * 18))
+  };
+}
+
+function updateAnalytics(scores) {
+  const metrics = [
+    { id:'metricReadability', bar:'barReadability', val: scores.readability },
+    { id:'metricConversion', bar:'barConversion', val: scores.conversion },
+    { id:'metricCTA', bar:'barCTA', val: scores.cta },
+    { id:'metricContent', bar:'barContent', val: scores.content },
+    { id:'metricUX', bar:'barUX', val: scores.ux }
+  ];
+  metrics.forEach(m => {
+    animateCounter(document.getElementById(m.id), 0, m.val, '%');
+    setTimeout(() => {
+      document.getElementById(m.bar).style.width = m.val + '%';
+    }, 100);
+  });
+}
+
+function animateCounter(el, from, to, suffix='') {
+  let start = null;
+  const duration = 1200;
+  function step(ts) {
+    if(!start) start = ts;
+    const progress = Math.min((ts - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.floor(from + (to - from) * ease) + suffix;
+    if(progress < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function updateScoreRings(scores) {
+  const rings = [
+    { fillId:'ring-overall', scoreId:'score-overall', val: Math.round((scores.design+scores.conversion+scores.ux+scores.brand+scores.access)/5), color:'#6c63ff' },
+    { fillId:'ring-design', scoreId:'score-design', val: scores.design, color:'#38bdf8' },
+    { fillId:'ring-conversion', scoreId:'score-conversion', val: scores.conversion, color:'#22d3a5' },
+    { fillId:'ring-ux', scoreId:'score-ux', val: scores.ux, color:'#f472b6' },
+    { fillId:'ring-brand', scoreId:'score-brand', val: scores.brand, color:'#fb923c' },
+    { fillId:'ring-access', scoreId:'score-access', val: scores.access, color:'#facc15' }
+  ];
+  const circ = 188.5;
+  rings.forEach(r => {
+    const fill = document.getElementById(r.fillId);
+    const scoreEl = document.getElementById(r.scoreId);
+    if(fill) {
+      const offset = circ - (circ * r.val / 100);
+      setTimeout(() => { fill.style.strokeDashoffset = offset; }, 200);
+    }
+    if(scoreEl) animateCounter(scoreEl, 0, r.val, '');
+  });
+}
+
+/* ============================================================
+   ADVISOR TIPS
+   ============================================================ */
+function updateAdvisorTips(content, scores) {
+  const tips = [];
+  if(scores.readability < 85) tips.push({ icon:'📖', cat:'Readability', text:'Consider shorter sentences and more whitespace to improve readability by ~15%.' });
+  if(scores.conversion < 82) tips.push({ icon:'🎯', cat:'Conversion', text:'Add social proof above the fold. Trust badges near CTAs can increase conversion by 30%.' });
+  if(scores.cta < 80) tips.push({ icon:'⚡', cat:'CTA Strength', text:'Make your CTA more action-oriented. Use verbs like "Start", "Get", "Claim" instead of passive phrases.' });
+  tips.push({ icon:'🎨', cat:'Design', text:'Your ' + content.style + ' style is well-suited for the ' + content.industry + ' industry. Good choice!' });
+  tips.push({ icon:'📱', cat:'Mobile', text:'Ensure all touch targets are at least 44px. Consider a sticky mobile CTA bar for better conversions.' });
+  tips.push({ icon:'🔠', cat:'Typography', text:'Strong typographic hierarchy detected. Your heading/body ratio looks professional.' });
+  if(scores.brand < 85) tips.push({ icon:'🏷️', cat:'Branding', text:'Increase brand consistency by using your primary color more throughout the page sections.' });
+
+  const container = document.getElementById('advisorTips');
+  container.innerHTML = tips.map((t, i) => `
+    <div class="advisor-tip" style="animation-delay:${i*0.08}s">
+      <span class="tip-icon">${t.icon}</span>
+      <div>
+        <div class="tip-category text-faint">${t.cat}</div>
+        <div class="tip-text">${t.text}</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ============================================================
+   THEME RECOMMENDATION
+   ============================================================ */
+function updateThemeRecommendation(content) {
+  const recommendations = {
+    SaaS: { theme:'SaaS', confidence:94, reason:'Your software product targets tech-savvy founders. The SaaS style builds trust with clean UI patterns that high-converting software products use.', cta:'Start Free Trial' },
+    Agency: { theme:'Agency', confidence:91, reason:'Creative services benefit from bold, agency-style layouts that showcase work quality and build authority.', cta:'View Our Work' },
+    Restaurant: { theme:'Luxury', confidence:88, reason:'Fine dining experiences require premium aesthetics that convey quality, sophistication, and culinary excellence.', cta:'Reserve a Table' },
+    Fitness: { theme:'Startup', confidence:86, reason:'Fitness products need high-energy, motivational design that drives immediate sign-ups and engagement.', cta:'Start Your Journey' },
+    'Real Estate': { theme:'Corporate', confidence:90, reason:'Real estate clients value trust and professionalism. Corporate styling signals reliability and expertise.', cta:'View Properties' },
+    Portfolio: { theme:'Tech', confidence:92, reason:'Developer portfolios stand out with tech-focused design that demonstrates technical capability directly.', cta:'View My Work' },
+    Ecommerce: { theme:'Minimal', confidence:87, reason:'Clean, distraction-free design keeps focus on products and drives purchase decisions without cognitive overload.', cta:'Shop Now' }
+  };
+
+  const rec = recommendations[content.industry] || recommendations.SaaS;
+  const palette = PALETTES[rec.theme]?.[0] || state.currentPalette;
+
+  document.getElementById('themeRecommendation').innerHTML = `
+    <div class="recommendation-panel" style="margin:0">
+      <div class="rec-title">🎯 AI Recommendation</div>
+      <div class="rec-theme">${rec.theme} Theme</div>
+      <div class="rec-confidence">
+        <span style="color:var(--green)">${rec.confidence}%</span> confidence score
+      </div>
+      <div style="display:flex;gap:5px;margin-bottom:10px">
+        ${Object.values(palette).map(c=>`<div style="flex:1;height:14px;border-radius:4px;background:${c}"></div>`).join('')}
+      </div>
+      <div class="rec-reason">${rec.reason}</div>
+      <div style="margin-top:8px;font-size:0.7rem;color:var(--text3)">Suggested CTA: <span style="color:var(--accent)">${rec.cta}</span></div>
+    </div>`;
+}
+
+/* ============================================================
+   PORTFOLIO SCORE GENERATION
+   ============================================================ */
+function generatePortfolioScore() {
+  if(!state.generatedContent) {
+    showToast('Generate a landing page first!', '⚠️');
+    return;
+  }
+  const scores = generateScores(state.generatedContent);
+  updateScoreRings(scores);
+
+  const overall = Math.round((scores.design+scores.conversion+scores.ux+scores.brand+scores.access)/5);
+  let verdict, verdictColor;
+  if(overall >= 90) { verdict = '🏆 Enterprise Quality'; verdictColor = '#22d3a5'; }
+  else if(overall >= 82) { verdict = '🚀 Startup Quality'; verdictColor = '#6c63ff'; }
+  else if(overall >= 75) { verdict = '✅ Client Ready'; verdictColor = '#38bdf8'; }
+  else { verdict = '📋 Portfolio Ready'; verdictColor = '#facc15'; }
+
+  document.getElementById('portfolioVerdict').innerHTML = `
+    <div style="font-size:1.6rem;font-weight:900;color:${verdictColor};margin-bottom:8px">${verdict}</div>
+    <div style="font-size:0.82rem;color:var(--text2);margin-bottom:16px">Overall Score: ${overall}/100</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;text-align:left">
+      ${[
+        { label:'Visual Appeal', val: scores.design + '%', color:'var(--accent)' },
+        { label:'Professional Look', val: scores.brand + '%', color:'var(--accent3)' },
+        { label:'Startup Readiness', val: scores.conversion + '%', color:'var(--green)' },
+        { label:'Investor Score', val: Math.min(100,scores.ux + 5) + '%', color:'var(--pink)' },
+        { label:'Client Impression', val: Math.min(100,scores.design + 3) + '%', color:'var(--orange)' }
+      ].map(m=>`
+      <div style="padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg4)">
+        <div style="font-size:0.62rem;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:0.5px">${m.label}</div>
+        <div style="font-size:1.2rem;font-weight:900;color:${m.color}">${m.val}</div>
+      </div>`).join('')}
+    </div>`;
+
+  // Update attractiveness
+  document.getElementById('attractivenessContent').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left">
+      ${[
+        { label:'Visual Appeal', val: scores.design, color:'#6c63ff' },
+        { label:'Professional Appearance', val: scores.brand, color:'#38bdf8' },
+        { label:'Startup Readiness', val: scores.conversion, color:'#22d3a5' },
+        { label:'Investor Presentation', val: Math.min(100,scores.ux+5), color:'#f472b6' },
+        { label:'Client Impression', val: Math.min(100,scores.design+3), color:'#fb923c' },
+        { label:'Modern UI Score', val: scores.access, color:'#facc15' }
+      ].map(m=>`
+      <div style="padding:8px;border:1px solid var(--border);border-radius:8px;background:var(--bg5)">
+        <div style="font-size:0.65rem;color:var(--text3);font-weight:700;margin-bottom:4px">${m.label}</div>
+        <div style="font-size:1.1rem;font-weight:900;color:${m.color}">${m.val}%</div>
+        <div style="height:3px;background:var(--bg);border-radius:10px;margin-top:4px;overflow:hidden"><div style="height:100%;width:${m.val}%;background:${m.color};border-radius:10px;transition:width 1s"></div></div>
+      </div>`).join('')}
+    </div>`;
+
+  showToast('Portfolio review complete!', '🏆');
+  syncMockups();
+}
+
+/* ============================================================
+   HISTORY SYSTEM
+   ============================================================ */
+function saveToHistory(content) {
+  const entry = {
+    id: Date.now(),
+    businessName: content.businessName,
+    industry: content.industry,
+    style: content.style,
+    headline: content.headline,
+    generatedAt: content.generatedAt,
+    html: state.previewHTML
+  };
+  state.history.unshift(entry);
+  if(state.history.length > 20) state.history = state.history.slice(0,20);
+  localStorage.setItem('lpg_history', JSON.stringify(state.history));
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  document.getElementById('historyCount').textContent = state.history.length + ' Projects';
+
+  if(state.history.length === 0) {
+    list.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text3)"><div style="font-size:2rem;margin-bottom:10px">📭</div><div>No projects yet. Generate your first landing page!</div></div>`;
+    return;
+  }
+
+  const styleEmojis = { SaaS:'🚀', Startup:'⚡', Corporate:'🏢', Luxury:'💎', Creative:'🎭', Tech:'🤖', Minimal:'◽', Agency:'🎯' };
+  list.innerHTML = state.history.map(entry => `
+    <div class="history-item" onclick="loadHistoryEntry(${entry.id})">
+      <div class="history-item-icon">${styleEmojis[entry.style] || '📄'}</div>
+      <div class="history-item-info">
+        <div class="history-item-name">${entry.businessName}</div>
+        <div class="history-item-date">${entry.industry} · ${entry.style} · ${formatDate(entry.generatedAt)}</div>
+      </div>
+      <div class="history-item-actions">
+        <button class="icon-btn" style="width:26px;height:26px;border-radius:6px;font-size:11px" onclick="event.stopPropagation();favHistoryEntry(${entry.id})" title="Favorite">⭐</button>
+        <button class="icon-btn" style="width:26px;height:26px;border-radius:6px;font-size:11px;color:var(--red)" onclick="event.stopPropagation();deleteHistoryEntry(${entry.id})" title="Delete">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+function loadHistoryEntry(id) {
+  const entry = state.history.find(e => e.id === id);
+  if(!entry) return;
+  state.previewHTML = entry.html;
+  const frame = document.getElementById('previewFrame');
+  frame.srcdoc = entry.html;
+  frame.classList.remove('hidden');
+  document.getElementById('previewPlaceholder').style.display = 'none';
+  switchView('generator', null);
+  showToast('Loaded: ' + entry.businessName, '📂');
+}
+
+function deleteHistoryEntry(id) {
+  state.history = state.history.filter(e => e.id !== id);
+  localStorage.setItem('lpg_history', JSON.stringify(state.history));
+  renderHistory();
+  showToast('Entry deleted', '🗑');
+}
+
+function favHistoryEntry(id) {
+  const entry = state.history.find(e => e.id === id);
+  if(!entry) return;
+  state.favorites.unshift({ ...entry, favId: Date.now() });
+  localStorage.setItem('lpg_favorites', JSON.stringify(state.favorites));
+  showToast('Saved to favorites!', '⭐');
+}
+
+function clearHistory() {
+  if(!confirm('Clear all history?')) return;
+  state.history = [];
+  localStorage.removeItem('lpg_history');
+  renderHistory();
+  showToast('History cleared', '🗑');
+}
+
+function formatDate(iso) {
+  if(!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-US', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+/* ============================================================
+   EXPORT FEATURES
+   ============================================================ */
+function exportHTML() {
+  if(!state.previewHTML) { showToast('Generate a page first!', '⚠️'); return; }
+  navigator.clipboard.writeText(state.previewHTML);
+  showToast('HTML copied to clipboard!', '📄');
+  showExportCode(state.previewHTML.substring(0, 800) + '...');
+}
+
+function exportCSS() {
+  if(!state.generatedContent) { showToast('Generate a page first!', '⚠️'); return; }
+  const p = state.currentPalette;
+  const css = `/* Generated by AI Landing Page Generator */
+:root {
+  --primary: ${p.p};
+  --secondary: ${p.s};
+  --accent: ${p.a};
+  --background: ${p.bg};
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: '${state.currentFonts[1]}', sans-serif; background: var(--background); }
+h1, h2, h3 { font-family: '${state.currentFonts[0]}', sans-serif; }
+.btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #fff; }`;
+  navigator.clipboard.writeText(css);
+  showToast('CSS copied to clipboard!', '🎨');
+  showExportCode(css);
+}
+
+function exportContent() {
+  if(!state.generatedContent) { showToast('Generate a page first!', '⚠️'); return; }
+  const c = state.generatedContent;
+  const txt = `# ${c.businessName} — Landing Page Content
+
+## Hero Section
+**Headline:** ${c.headline}
+**Subheadline:** ${c.subheadline}
+**Primary CTA:** ${c.cta}
+
+## Features
+${c.features.map(f=>`- ${f.icon} **${f.title}**: ${f.desc}`).join('\n')}
+
+## FAQ
+${c.faqs.map(f=>`**Q: ${f.q}**\nA: ${f.a}`).join('\n\n')}
+
+Generated by AI Landing Page Generator`;
+  navigator.clipboard.writeText(txt);
+  showToast('Content copied to clipboard!', '📝');
+  showExportCode(txt);
+}
+
+function exportJSON() {
+  if(!state.generatedContent) { showToast('Generate a page first!', '⚠️'); return; }
+  const json = JSON.stringify({
+    metadata: { version:'1.0', generatedBy:'AI Landing Page Generator', date: new Date().toISOString() },
+    businessInfo: { name: state.generatedContent.businessName, industry: state.generatedContent.industry, tone: state.generatedContent.tone },
+    design: { style: state.currentStyle, palette: state.currentPalette, fonts: state.currentFonts },
+    content: { headline: state.generatedContent.headline, subheadline: state.generatedContent.subheadline, cta: state.generatedContent.cta, features: state.generatedContent.features },
+    sections: state.sections
+  }, null, 2);
+
+  const blob = new Blob([json], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (state.generatedContent.businessName || 'landing-page').toLowerCase().replace(/\s/g,'-') + '-config.json';
+  a.click();
+  showToast('JSON configuration downloaded!', '⚙️');
+}
+
+function saveToFavorites() {
+  if(!state.generatedContent) { showToast('Generate a page first!', '⚠️'); return; }
+  favHistoryEntry(state.history[0]?.id);
+}
+
+function shareProject() {
+  const url = window.location.href;
+  navigator.clipboard.writeText(url);
+  showToast('Share link copied!', '🔗');
+}
+
+function showExportCode(code) {
+  const el = document.getElementById('exportCodeArea');
+  el.classList.remove('hidden');
+  el.textContent = code;
+}
+
+/* ============================================================
+   TEMPLATES
+   ============================================================ */
+function renderTemplates() {
+  const grid = document.querySelector('#view-templates .template-grid');
+  const gradients = {
+    saas: 'linear-gradient(135deg,#1a1a26,#0a0a0f)',
+    agency: 'linear-gradient(135deg,#100025,#050010)',
+    restaurant: 'linear-gradient(135deg,#110f00,#0a0800)',
+    fitness: 'linear-gradient(135deg,#1f1400,#0f0a00)',
+    realestate: 'linear-gradient(135deg,#0f172a,#1e3a5f)',
+    portfolio: 'linear-gradient(135deg,#000a0a,#001a15)',
+    ecommerce: 'linear-gradient(135deg,#f5f5ff,#e8e8f0)'
+  };
+  grid.innerHTML = TEMPLATES.map(t => `
+    <div class="template-card" onclick="loadTemplate('${t.id}')">
+      <div class="template-thumb" style="background:${gradients[t.id] || 'var(--bg3)'}">
+        <span style="position:relative;z-index:1;font-size:2rem">${t.emoji}</span>
+      </div>
+      <div class="template-overlay">Load Template →</div>
+      <div class="template-info">
+        <div class="template-name">${t.name}</div>
+        <div class="template-desc">${t.desc}</div>
+      </div>
+    </div>`).join('');
+}
+
+function loadTemplate(id) {
+  const t = TEMPLATES.find(t => t.id === id);
+  if(!t) return;
+  document.getElementById('businessName').value = t.biz;
+  document.getElementById('industry').value = t.industry;
+  document.getElementById('productDesc').value = t.product;
+  document.getElementById('targetAudience').value = t.audience;
+  document.getElementById('tone').value = t.tone;
+  const card = document.querySelector(`[data-style="${t.style}"]`);
+  if(card) selectStyle(t.style, card);
+  switchView('generator', null);
+  generateContent();
+  showToast('Template loaded: ' + t.name, '🎨');
+}
+
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+function renderComponents() {
+  const grid = document.querySelector('#view-components .component-grid');
+  grid.innerHTML = COMPONENTS.map(c => `
+    <div class="component-card" onclick="copyComponent('${c.name}')">
+      <div class="component-preview">${c.preview}</div>
+      <div class="divider"></div>
+      <div class="component-name">${c.name}</div>
+      <div class="component-desc">${c.desc}</div>
+    </div>`).join('');
+}
+
+function copyComponent(name) {
+  const comp = COMPONENTS.find(c => c.name === name);
+  if(!comp) return;
+  navigator.clipboard.writeText(comp.preview);
+  showToast(name + ' copied!', '🧩');
+}
+
+/* ============================================================
+   CHATBOT SYSTEM
+   ============================================================ */
+const CHAT_RESPONSES = {
+  analyze: () => {
+    if(!state.generatedContent) return { text:"I don't see a generated landing page yet. Please generate one first by clicking **Generate Landing Page** in the sidebar!", scores: null };
+    const scores = generateScores(state.generatedContent);
+    const overall = Math.round(Object.values(scores).reduce((a,b)=>a+b,0)/Object.values(scores).length);
+    return {
+      text: `I've analyzed your **${state.generatedContent.businessName}** landing page! Here's my assessment:`,
+      scores: {
+        overall, design: scores.design, conversion: scores.conversion,
+        ux: scores.ux, brand: scores.brand, access: scores.access
+      },
+      followup: `Your page scores **${overall}/100** overall. ${overall >= 85 ? '🎉 Excellent work! This is production-ready quality.' : '💡 Good foundation — a few improvements will push this to premium quality.'} The ${state.currentStyle} style is ${overall >= 80 ? 'a great fit' : 'decent'} for your ${state.generatedContent.industry} market.`
+    };
+  },
+  score: () => {
+    if(!state.generatedContent) return { text:"Generate a landing page first to see scores!" };
+    const scores = generateScores(state.generatedContent);
+    return {
+      text:`📊 **Complete Score Breakdown** for ${state.generatedContent.businessName}:`,
+      scores: { overall:Math.round(Object.values(scores).reduce((a,b)=>a+b)/Object.values(scores).length), ...scores }
+    };
+  },
+  portfolio: () => {
+    if(!state.generatedContent) return { text:"Generate a landing page first for portfolio review!" };
+    const scores = generateScores(state.generatedContent);
+    const overall = Math.round(Object.values(scores).reduce((a,b)=>a+b)/Object.values(scores).length);
+    const verdict = overall >= 90 ? '🏆 Enterprise Quality' : overall >= 82 ? '🚀 Startup Quality' : overall >= 75 ? '✅ Client Ready' : '📋 Portfolio Ready';
+    return {
+      text:`**Portfolio Review Complete!**\n\n**Verdict: ${verdict}**\n\n📊 **Portfolio Quality Score:** ${overall}/100\n🎯 **Recruiter Impression:** ${Math.min(100,overall+3)}/100\n💼 **Client Attraction:** ${Math.min(100,overall+5)}/100\n🎨 **Modern UI Score:** ${scores.design}/100\n⚙️ **Production Readiness:** ${scores.access}/100\n\n${overall >= 85 ? '✅ This project demonstrates professional-grade frontend development skills and is ready to feature in your portfolio.' : '💡 Strong foundation with room to push toward premium quality. Focus on conversion optimization and visual hierarchy.'}`
+    };
+  },
+  uxtips: () => ({
+    text:`💡 **UX Optimization Tips for your landing page:**\n\n1. **Above the Fold** — Ensure your primary CTA is visible without scrolling on all devices\n2. **Visual Hierarchy** — Use size contrast of at least 3:1 between headings and body text\n3. **Whitespace** — Increase padding between sections by 20% for breathing room\n4. **CTA Contrast** — Your CTA button needs at least 4.5:1 contrast ratio for accessibility\n5. **Social Proof** — Move testimonials closer to the hero for immediate trust building\n6. **Loading Speed** — Optimize images and use system fonts where possible\n7. **Mobile CTAs** — Add a sticky bottom CTA bar for mobile visitors\n8. **F-Pattern** — Structure content following natural eye movement patterns\n\n🎯 Implementing these will typically improve conversion by 25-40%.`
+  }),
+  compare: () => ({
+    text:`🔍 **Style Comparison Analysis:**\n\n**vs. Framer-style websites:**\n→ Your layout has similar structural quality ✅\n→ Animation sophistication: Room to add scroll-triggered reveals 💡\n→ Typography scale: Comparable to Framer templates ✅\n\n**vs. Webflow-style websites:**\n→ Component variety is on par ✅\n→ Interaction depth: Could add more hover states 💡\n→ Visual polish: Professional level achieved ✅\n\n**vs. Modern SaaS startups:**\n→ Color system: Well-defined and consistent ✅\n→ CTA placement: Good strategic positioning ✅\n→ Trust signals: Strong testimonials section ✅\n\n**Overall:** Your design quality ranks in the **top 15%** of independently built landing pages. Well done! 🚀`
+  }),
+  default: (msg) => {
+    const responses = [
+      `Great question! For your ${state.generatedContent?.businessName || 'landing page'}, I'd recommend focusing on **above-the-fold optimization**. Your hero section should communicate value within 5 seconds of landing.`,
+      `Based on my analysis, your page has strong fundamentals. The key areas to improve are: **1)** Stronger CTA copy **2)** More specific social proof numbers **3)** Clearer value proposition in the headline.`,
+      `From a conversion standpoint, the most impactful change would be adding **urgency signals** near your CTA. Phrases like "Join 50,000+ teams" or "Start in 60 seconds" significantly increase click-through rates.`,
+      `Your typography combination looks professional! For maximum readability, ensure body text is at least 16px and line-height is around 1.6-1.8. Dark mode text should be off-white (#f0f0f8) rather than pure white.`,
+      `Color psychology tip: Your primary color ${state.currentPalette.p} conveys ${getColorMeaning(state.currentPalette.p)}. This is ${state.generatedContent ? 'well-aligned' : 'worth considering'} for your target audience's expectations.`
+    ];
+    return { text: responses[Math.floor(Math.random() * responses.length)] };
+  }
+};
+
+function getColorMeaning(hex) {
+  if(hex.includes('6c63ff') || hex.includes('8b5cf6') || hex.includes('7c3aed')) return 'creativity, innovation, and trust';
+  if(hex.includes('38bdf8') || hex.includes('3b82f6') || hex.includes('1e40af')) return 'reliability, professionalism, and calm';
+  if(hex.includes('22d3a5') || hex.includes('10b981')) return 'growth, success, and positive energy';
+  if(hex.includes('f97316') || hex.includes('fb923c')) return 'energy, enthusiasm, and urgency';
+  if(hex.includes('dc2626') || hex.includes('ef4444')) return 'passion, excitement, and urgency';
+  if(hex.includes('b8960c') || hex.includes('d4af37')) return 'luxury, prestige, and high value';
+  return 'confidence and authority';
+}
+
+let chatHistory = [];
+
+function toggleChat() {
+  state.chatOpen = !state.chatOpen;
+  document.getElementById('chatWindow').classList.toggle('open', state.chatOpen);
+  if(state.chatOpen && chatHistory.length === 0) {
+    initChatMessages();
+    document.getElementById('chatBadge').style.display = 'none';
+  }
+}
+
+function initChatMessages() {
+  addChatMessage('ai', "👋 Hi! I'm your **AI Design Analyst** — a combined AI Product Designer, UX Consultant, and Landing Page Expert.\n\nI can analyze your landing page, provide scores, suggest improvements, and help you create portfolio-quality work.\n\nGenerate a landing page to get started, or ask me anything!");
+  setTimeout(() => addChatMessage('ai', "💡 **Quick tip:** Use the quick action buttons below to instantly analyze your page, get scores, or request a full portfolio review!"), 800);
+}
+
+function addChatMessage(type, text, scores=null) {
+  const msgs = document.getElementById('chatMessages');
+  const msgEl = document.createElement('div');
+  msgEl.className = 'chat-msg ' + type;
+
+  let content = `<div class="chat-msg-avatar">${type === 'ai' ? '🤖' : '👤'}</div>`;
+  const formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  content += `<div class="chat-bubble">${formattedText}`;
+
+  if(scores) {
+    content += `<div class="chat-score-card">`;
+    const scoreItems = [
+      { label:'Overall Score', val:scores.overall, color:'#6c63ff' },
+      { label:'Design Quality', val:scores.design, color:'#38bdf8' },
+      { label:'Conversion Rate', val:scores.conversion, color:'#22d3a5' },
+      { label:'UX Score', val:scores.ux, color:'#f472b6' },
+      { label:'Branding', val:scores.brand || scores.brand, color:'#fb923c' },
+      { label:'Accessibility', val:scores.access, color:'#facc15' }
+    ].filter(s => s.val !== undefined);
+
+    scoreItems.forEach(s => {
+      content += `<div class="chat-score-row"><span class="chat-score-label">${s.label}</span><span class="chat-score-val" style="color:${s.color}">${s.val}/100</span></div><div class="chat-score-bar"><div class="chat-score-bar-fill" style="width:${s.val}%;background:${s.color}"></div></div>`;
+    });
+    content += `</div>`;
+  }
+  content += `</div>`;
+  msgEl.innerHTML = content;
+  msgs.appendChild(msgEl);
+  msgs.scrollTop = msgs.scrollHeight;
+  chatHistory.push({ type, text });
+}
+
+function showTypingIndicator() {
+  const msgs = document.getElementById('chatMessages');
+  const typing = document.createElement('div');
+  typing.className = 'chat-msg ai';
+  typing.id = 'typingIndicator';
+  typing.innerHTML = `<div class="chat-msg-avatar">🤖</div><div class="chat-typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  msgs.appendChild(typing);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function hideTypingIndicator() {
+  const t = document.getElementById('typingIndicator');
+  if(t) t.remove();
+}
+
+function sendChatMessage() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if(!msg) return;
+  addChatMessage('user', msg);
+  input.value = '';
+  processAIResponse(msg);
+}
+
+function handleChatKey(e) {
+  if(e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendChatMessage();
+  }
+}
+
+function processAIResponse(msg) {
+  showTypingIndicator();
+  const delay = 800 + Math.random() * 600;
+  setTimeout(() => {
+    hideTypingIndicator();
+    const lower = msg.toLowerCase();
+    let response;
+    if(lower.includes('analyz') || lower.includes('review')) response = CHAT_RESPONSES.analyze();
+    else if(lower.includes('score') || lower.includes('rating')) response = CHAT_RESPONSES.score();
+    else if(lower.includes('portfolio') || lower.includes('recruit')) response = CHAT_RESPONSES.portfolio();
+    else if(lower.includes('ux') || lower.includes('usability') || lower.includes('tip')) response = CHAT_RESPONSES.uxtips();
+    else if(lower.includes('compar') || lower.includes('framer') || lower.includes('webflow')) response = CHAT_RESPONSES.compare();
+    else response = CHAT_RESPONSES.default(msg);
+
+    addChatMessage('ai', response.text, response.scores || null);
+    if(response.followup) {
+      setTimeout(() => addChatMessage('ai', response.followup), 600);
+    }
+  }, delay);
+}
+
+function chatAnalyze() {
+  if(!state.chatOpen) toggleChat();
+  addChatMessage('user', '📊 Analyze my landing page');
+  processAIResponse('analyze');
+}
+
+function chatScore() {
+  if(!state.chatOpen) toggleChat();
+  addChatMessage('user', '🏆 Get all scores');
+  processAIResponse('score');
+}
+
+function chatPortfolioReview() {
+  if(!state.chatOpen) toggleChat();
+  addChatMessage('user', '💼 Portfolio Review Mode');
+  processAIResponse('portfolio review');
+}
+
+function chatUXTips() {
+  if(!state.chatOpen) toggleChat();
+  addChatMessage('user', '💡 Give me UX tips');
+  processAIResponse('ux tips');
+}
+
+function chatCompare() {
+  if(!state.chatOpen) toggleChat();
+  addChatMessage('user', '🔍 Compare with Framer & Webflow');
+  processAIResponse('compare framer webflow');
+}
+
+function clearChatHistory() {
+  chatHistory = [];
+  document.getElementById('chatMessages').innerHTML = '';
+  initChatMessages();
+  showToast('Chat cleared', '🗑');
+}
+
+/* ============================================================
+   TOAST NOTIFICATIONS
+   ============================================================ */
+function showToast(msg, icon='✦', duration=3000) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('removing');
+    setTimeout(() => toast.remove(), 300);
+  }, duration);
+}
+
+/* ============================================================
+   RIPPLE EFFECT
+   ============================================================ */
+function addRipple(btn) {
+  const ripple = document.createElement('span');
+  ripple.className = 'ripple';
+  ripple.style.width = ripple.style.height = '100px';
+  ripple.style.left = '0px';
+  ripple.style.top = '0px';
+  ripple.style.marginLeft = '-50px';
+  ripple.style.marginTop = '-50px';
+  btn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 600);
+}
+
+document.querySelectorAll('.btn-ripple').forEach(btn => {
+  btn.addEventListener('click', function(e) {
+    const ripple = document.createElement('span');
+    const rect = this.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    ripple.className = 'ripple';
+    ripple.style.width = ripple.style.height = size + 'px';
+    ripple.style.left = (e.clientX - rect.left - size/2) + 'px';
+    ripple.style.top = (e.clientY - rect.top - size/2) + 'px';
+    this.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 600);
+  });
+});
+
+/* ============================================================
+   INTERSECTION OBSERVER FOR REVEAL ANIMATIONS
+   ============================================================ */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ============================================================
+   INITIALIZE APP
+   ============================================================ */
+function init() {
+  renderTemplates();
+  renderComponents();
+  renderHistory();
+
+  // Auto-resize chat input
+  const chatInput = document.getElementById('chatInput');
+  chatInput.addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 80) + 'px';
+  });
+
+  // Close sidebar on mobile click outside
+  document.addEventListener('click', (e) => {
+    const sb = document.getElementById('sidebar');
+    if(window.innerWidth <= 900 && sb.classList.contains('mobile-open')) {
+      if(!sb.contains(e.target) && !document.getElementById('sidebarBtn').contains(e.target)) {
+        sb.classList.remove('mobile-open');
+      }
+    }
+  });
+
+  // Ripple effect on all primary buttons
+  document.querySelectorAll('.btn-primary').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      const ripple = document.createElement('span');
+      const rect = this.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      ripple.className = 'ripple';
+      ripple.style.width = ripple.style.height = size + 'px';
+      ripple.style.left = (e.clientX - rect.left - size/2) + 'px';
+      ripple.style.top = (e.clientY - rect.top - size/2) + 'px';
+      this.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    });
+  });
+
+  // Welcome animation stagger on sidebar sections
+  document.querySelectorAll('.sidebar-section').forEach((section, i) => {
+    section.style.opacity = '0';
+    section.style.transform = 'translateX(-15px)';
+    section.style.transition = `opacity 0.4s ease ${i * 0.06}s, transform 0.4s ease ${i * 0.06}s`;
+    setTimeout(() => {
+      section.style.opacity = '1';
+      section.style.transform = 'translateX(0)';
+    }, 100 + i * 60);
+  });
+
+  // Animate topbar on load
+  const topbar = document.querySelector('.topbar');
+  topbar.style.opacity = '0';
+  topbar.style.transform = 'translateY(-10px)';
+  setTimeout(() => {
+    topbar.style.transition = 'all 0.5s ease';
+    topbar.style.opacity = '1';
+    topbar.style.transform = 'translateY(0)';
+  }, 50);
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if(e.ctrlKey || e.metaKey) {
+      if(e.key === 'Enter') { e.preventDefault(); generateContent(); }
+      if(e.key === 'k') { e.preventDefault(); if(!state.chatOpen) toggleChat(); }
+      if(e.key === 'j') { e.preventDefault(); autoGenerate(); }
+    }
+    if(e.key === 'Escape') {
+      if(state.chatOpen) toggleChat();
+      const sb = document.getElementById('sidebar');
+      if(sb.classList.contains('mobile-open')) sb.classList.remove('mobile-open');
+    }
+  });
+
+  // Floating preview scroll indicator inside iframe (sync)
+  setInterval(() => {
+    const frame = document.getElementById('previewFrame');
+    if(frame && frame.contentWindow && !document.getElementById('previewPlaceholder').style.display !== 'none') {
+      try {
+        const scrollTop = frame.contentWindow.scrollY || 0;
+        const scrollHeight = frame.contentDocument?.body?.scrollHeight || 1;
+        const clientHeight = frame.contentWindow.innerHeight || 1;
+        // Could add mini-map here
+      } catch(e) {}
+    }
+  }, 500);
+
+  console.log('%c ✦ AI Landing Page Generator — Portfolio Edition ', 'background:linear-gradient(135deg,#6c63ff,#38bdf8);color:#fff;font-size:14px;padding:10px 20px;border-radius:8px;font-weight:800');
+  console.log('%c 🚀 Keyboard Shortcuts: Ctrl+Enter=Generate | Ctrl+K=Chatbot | Ctrl+J=Auto Design ', 'color:#6c63ff;font-size:11px;padding:4px 0');
+  console.log('%c Built with ❤️ — Premium SaaS Dashboard UI ', 'color:#a78bfa;font-size:12px');
+}
+
+init();
+</script>
+</body>
+</html>
